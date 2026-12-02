@@ -29,7 +29,7 @@ function Utils.IsInPrecariousSituation()
 end
 
 function Utils.PlayerIsMe(playerName)
-	if NameUtil then
+	if RegionalUniqueNamesEnabled() then
 		local first, surname = NameUtil.SplitPlayerNameIntoParts(playerName);
 		return NameUtil.IsPlayerMe(first, surname);
 	else

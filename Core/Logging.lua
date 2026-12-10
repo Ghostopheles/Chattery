@@ -8,7 +8,7 @@ local PLAYER_GUID = UnitGUID("player");
 ------------
 
 ---@enum ChatteryChatLogSenderType
-local SENDER_TYPE ={
+local SENDER_TYPE = {
 	Player = 1,
 	BattleNet = 2,
 };
@@ -126,15 +126,15 @@ function Lookup:InternPlayer(guid, name, realmOrSurname)
 		return index;
 	end
 
-	local _, class, _, _, _, playerName, playerRealmOrSurname = GetPlayerInfoByGUID(guid);
-	name = name or playerName;
-	if not name then
-		return;
-	end
+	local _, class, _, _, _, guidFullName, guidRealm = GetPlayerInfoByGUID(guid);
 
-	realmOrSurname = realmOrSurname or playerRealmOrSurname;
-	if not realmOrSurname then
-		realmOrSurname = GetNormalizedRealmName();
+	if (not name or not realmOrSurname) then
+		if RegionalUniqueNamesEnabled() then
+			name, realmOrSurname = NameUtil.SplitPlayerNameIntoParts(guidFullName);
+		else
+			name = guidFullName;
+			realmOrSurname = guidRealm or GetNormalizedRealmName();
+		end
 	end
 
 	local sender = {
@@ -211,7 +211,7 @@ end
 ---@param bnetSenderID number?
 ---@return number? index
 function Lookup:ResolveSender(playerName, guid, bnetSenderID)
-	if bnetSenderID then
+	if bnetSenderID ~= 0 then
 		return self:InternBNet(bnetSenderID);
 	else
 		return self:InternPlayer(guid, NameUtil.SplitPlayerNameIntoParts(playerName));
@@ -425,6 +425,42 @@ Registry:RegisterCallback(Events.SETTING_CHANGED, function(_, setting, value)
 		end
 	end
 end, ChatLog);
+
+---@param count number?
+function ChatLog.DebugPrintLast(count)
+	count = count or 1;
+
+	local typeNames = tInvert(LOG_CHAT_TYPE);
+	local printed = 0;
+	local segments = ChatteryLogs.Segments;
+
+	for segmentIndex = #segments, 1, -1 do
+		local entries = segments[segmentIndex].Entries;
+		for entryIndex = #entries, 1, -1 do
+			local entry = entries[entryIndex];
+			local channelID = entry[ENTRY_FIELD.Channel];
+
+			print(format("|cff5865F2[Chattery]|r seg %d / entry %d", segmentIndex, entryIndex));
+			print("  Time:", date("%Y-%m-%d %H:%M:%S", entry[ENTRY_FIELD.Timestamp]));
+			print("  Type:", typeNames[entry[ENTRY_FIELD.ChatType]] or entry[ENTRY_FIELD.ChatType]);
+			print("  Sender:", Lookup:GetSenderNameForDisplay(entry[ENTRY_FIELD.Sender]), entry[ENTRY_FIELD.Sender]);
+			print("  Target:", entry[ENTRY_FIELD.Target] and Lookup:GetSenderNameForDisplay(entry[ENTRY_FIELD.Target]) or "-");
+			print("  Language:", entry[ENTRY_FIELD.Language] or "-");
+			print("  Channel:", channelID and ChatteryLogs.Channels[channelID] or "-");
+			print("  Flags:", entry[ENTRY_FIELD.Flags] or "-");
+			print("  Text:", entry[ENTRY_FIELD.Text]);
+
+			printed = printed + 1;
+			if printed >= count then
+				return;
+			end
+		end
+	end
+
+	if printed == 0 then
+		print("|cff5865F2[Chattery]|r No log entries.");
+	end
+end
 
 ------------
 

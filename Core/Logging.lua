@@ -64,8 +64,6 @@ local function GetKeyForSender(sender)
 		id = sender.GUID;
 	elseif sender.Type == SENDER_TYPE.BattleNet then
 		id = sender.BattleTag;
-	elseif sender.Type == SENDER_TYPE.NPC then
-		id = sender.Name;
 	else
 		return nil;
 	end

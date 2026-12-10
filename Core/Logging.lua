@@ -203,7 +203,8 @@ function Lookup:GetSenderNameForDisplay(index)
 		return UNKNOWN;
 	end
 
-	return sender.Name .. Constants.CharacterNameSeparatorConsts.CHARACTERNAME_REALMNAME_SEPARATOR .. sender.RealmOrSurname;
+	local sep = RegionalUniqueNamesEnabled() and Constants.CharacterNameSeparatorConsts.CHARACTERNAME_SURNAME_SEPARATOR or Constants.CharacterNameSeparatorConsts.CHARACTERNAME_REALMNAME_SEPARATOR;
+	return sender.Name .. sep .. sender.RealmOrSurname;
 end
 
 ---@param playerName string

@@ -6,7 +6,11 @@ local SETTING_TYPE_TO_CONTROL_TEMPLATE = {
     boolean = {
         name = "ChatterySettingControlCheckboxTemplate",
         type = "CheckButton"
-    }
+    },
+	number = {
+        name = "ChatterySettingControlEditboxTemplate",
+        type = "EditBox"
+    },
 };
 
 ------------

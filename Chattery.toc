@@ -3,7 +3,7 @@
 ## Notes: A collection of cadaverous chat enhancements for roleplayers
 ## Author: Ghostopheles
 ## Version: @project-version@
-## SavedVariables: ChatteryConfig
+## SavedVariables: ChatteryConfig, ChatteryLogs
 ## LoadSavedVariablesFirst: 1
 
 ## IconAtlas: UI-ChatIcon-Discord
@@ -55,6 +55,7 @@ Core/Notifications.lua
 Core/Tokenizer.lua
 Core/Chunker.lua
 Core/ChatManager.lua
+Core/Logging.lua
 
 Templates/Animations.xml
 Templates/SettingControl.xml

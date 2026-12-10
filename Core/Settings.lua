@@ -15,7 +15,9 @@ local Setting = {
 	HandlePunctuation = "HandlePunctuation",
 	EnableUndo = "EnableUndo",
 	ShowMinimapButton = "ShowMinimapButton",
-	ShowCharacterCount = "ShowCharacterCount"
+	ShowCharacterCount = "ShowCharacterCount",
+	EnableChatLogging = "EnableChatLogging",
+	ChatLogRetentionDays = "ChatLogRetentionDays"
 };
 
 local defaultConfig = {
@@ -27,7 +29,9 @@ local defaultConfig = {
 	[Setting.HandlePunctuation] = false,
 	[Setting.EnableUndo] = true,
 	[Setting.ShowMinimapButton] = true,
-	[Setting.ShowCharacterCount] = true
+	[Setting.ShowCharacterCount] = true,
+	[Setting.EnableChatLogging] = false,
+	[Setting.ChatLogRetentionDays] = 7
 };
 
 local configOrder = {
@@ -39,7 +43,9 @@ local configOrder = {
 	Setting.HandlePunctuation,
 	Setting.EnableUndo,
 	Setting.ShowMinimapButton,
-	Setting.ShowCharacterCount
+	Setting.ShowCharacterCount,
+	Setting.EnableChatLogging,
+	Setting.ChatLogRetentionDays
 };
 
 local settingText = {
@@ -78,6 +84,14 @@ local settingText = {
 	[Setting.ShowCharacterCount] = {
 		Label = Strings.SETTING_SHOW_CHARACTER_COUNT_LABEL,
 		Hint = Strings.SETTING_SHOW_CHARACTER_COUNT_HINT
+	},
+	[Setting.EnableChatLogging] = {
+		Label = Strings.SETTING_ENABLE_CHAT_LOGGING_LABEL,
+		Hint = Strings.SETTING_ENABLE_CHAT_LOGGING_HINT
+	},
+	[Setting.ChatLogRetentionDays] = {
+		Label = Strings.SETTING_CHAT_LOG_RETENTION_DAYS_LABEL,
+		Hint = Strings.SETTING_CHAT_LOG_RETENTION_DAYS_HINT
 	}
 };
 

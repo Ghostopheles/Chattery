@@ -1,3 +1,11 @@
+local addonName = ...;
+
+local Events = Chattery.Events;
+local Registry = Chattery.EventRegistry;
+local ChatLog = Chattery.ChatLog;
+
+------------
+
 ChatteryHistoryFrameMixin = {};
 
 function ChatteryHistoryFrameMixin:OnLoad()
@@ -18,16 +26,14 @@ function ChatteryHistoryFrameMixin:OnLoad()
         self:ToggleShown();
     end);
 
-    -- content layout stuff
-    self.ContentInitialAnchor = AnchorUtil.CreateAnchor("TOPLEFT", self.Content, "TOPLEFT", 25, 0);
-
-    local direction = GridLayoutMixin.Direction.BottomToTop;
-    local stride = 20;
-    local paddingX = 5;
-    local paddingY = 5;
-    self.ContentGridLayout = AnchorUtil.CreateGridLayout(direction, stride, paddingX, paddingY);
-
     self.Anim.HideOnAnimFinish = true;
+
+	EventUtil.ContinueOnAddOnLoaded(addonName, function() self:OnAddonLoaded(); end);
+	Registry:RegisterCallback(Events.CHAT_LOG_SESSION_CREATED, self.UpdateSessions, self);
+end
+
+function ChatteryHistoryFrameMixin:OnAddonLoaded()
+	self:UpdateSessions();
 end
 
 function ChatteryHistoryFrameMixin:ToggleShown()
@@ -36,6 +42,13 @@ function ChatteryHistoryFrameMixin:ToggleShown()
     else
         self.Anim:SlideInFromBottom();
     end
+end
+
+function ChatteryHistoryFrameMixin:UpdateSessions()
+	self.Sidebar:Reset();
+
+	local sessions = ChatLog.GetSessions();
+	self.Sidebar:AddSessions(sessions);
 end
 
 ------------

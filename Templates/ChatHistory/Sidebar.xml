@@ -1,23 +1,43 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://www.blizzard.com/wow/ui/ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
 
+	<Include file="Session.xml"/>
     <Include file="Sidebar.lua"/>
 
 	<Frame name="ChatteryHistorySidebarTemplate" mixin="ChatteryHistorySidebarMixin" virtual="true">
 		<Layers>
 			<Layer level="ARTWORK">
-				<FontString parentKey="HeaderText" font="GameFontWhite" text="Sessions" justifyH="LEFT" justifyV="TOP">
+				<FontString parentKey="HeaderText" font="GameFontNormalHuge" text="Sessions" justifyH="LEFT" justifyV="TOP">
 					<Anchors>
 						<Anchor point="TOPLEFT" x="18" y="-7"/>
 						<Anchor point="TOPRIGHT" x="-18" y="-7"/>
 					</Anchors>
+					<Color r="1" g="1" b="1" a="1"/>
 				</FontString>
+
+				<Texture parentKey="Divider" atlas="Options_HorizontalDivider">
+					<Size y="1"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.HeaderText" relativePoint="BOTTOMLEFT" x="-8" y="-5"/>
+						<Anchor point="TOPRIGHT" relativeKey="$parent.HeaderText" relativePoint="BOTTOMRIGHT" x="5" y="-5"/>
+					</Anchors>
+				</Texture>
 			</Layer>
 
 			<Layer level="BACKGROUND">
 				<Texture parentKey="Background" atlas="housing-wood-frame-basic-background" setAllPoints="true"/>
 			</Layer>
 		</Layers>
+
+		<Frames>
+			<Frame parentKey="ScrollBox" inherits="WowScrollBoxList"/>
+			<EventFrame parentKey="ScrollBar" inherits="MinimalScrollBar">
+				<Anchors>
+					<Anchor point="TOPRIGHT" x="-10" y="-10" relativeKey="$parent.HeaderText" relativePoint="BOTTOMRIGHT"/>
+					<Anchor point="BOTTOMRIGHT" x="-10" y="10"/>
+				</Anchors>
+			</EventFrame>
+		</Frames>
 
         <Scripts>
             <OnLoad method="OnLoad"/>

@@ -1,9 +1,6 @@
 local Events = Chattery.Events;
 local Registry = Chattery.EventRegistry;
-local Chunker = Chattery.Chunker;
 local Utils = Chattery.Utils;
-
-local PLAYER_GUID = UnitGUID("player");
 
 ------------
 
@@ -241,6 +238,8 @@ local LOG_CHAT_TYPE = {
 	CHANNEL = 18
 };
 
+local CHAT_TYPE_NAMES = tInvert(LOG_CHAT_TYPE);
+
 local EVENT_TO_TYPE = {
 	CHAT_MSG_SAY = LOG_CHAT_TYPE.SAY,
 	CHAT_MSG_YELL = LOG_CHAT_TYPE.YELL,
@@ -305,6 +304,67 @@ local function GetSegmentEndTime(segment)
 	return last and last[ENTRY_FIELD.Timestamp] or segment.Start;
 end
 
+---@class ChatteryChatLogSessionInfo
+---@field Index number
+---@field Start number
+---@field End number timestamp of the last entry, or Start if empty
+---@field OwnerName string
+---@field EntryCount number
+---@field IsCurrent boolean
+
+---@param index number
+---@return ChatteryChatLogSessionInfo
+local function BuildSessionInfo(index)
+	local segment = ChatteryLogs.Segments[index];
+	return {
+		Index = index,
+		Start = segment.Start,
+		End = GetSegmentEndTime(segment),
+		OwnerName = Lookup:GetSenderNameForDisplay(segment.Owner),
+		EntryCount = #segment.Entries,
+		IsCurrent = segment == CURRENT_SEGMENT
+	};
+end
+
+---@class ChatteryChatLogEntryInfo
+---@field Timestamp number
+---@field ChatType ChatteryChatLogChatType
+---@field ChatTypeName string
+---@field Sender number?
+---@field SenderName string
+---@field SenderClass string?
+---@field Target number?
+---@field TargetName string?
+---@field Text string
+---@field Language string?
+---@field Channel string?
+---@field Flags string?
+
+---@param entry table positional entry from a segment
+---@return ChatteryChatLogEntryInfo
+local function BuildEntryInfo(entry)
+	local chatType = entry[ENTRY_FIELD.ChatType];
+	local senderIndex = entry[ENTRY_FIELD.Sender];
+	local targetIndex = entry[ENTRY_FIELD.Target];
+	local channelIndex = entry[ENTRY_FIELD.Channel];
+	local sender = Lookup:GetSender(senderIndex);
+
+	return {
+		Timestamp = entry[ENTRY_FIELD.Timestamp],
+		ChatType = chatType,
+		ChatTypeName = CHAT_TYPE_NAMES[chatType],
+		Sender = senderIndex,
+		SenderName = Lookup:GetSenderNameForDisplay(senderIndex),
+		SenderClass = sender and sender.Class,
+		Target = targetIndex,
+		TargetName = targetIndex and Lookup:GetSenderNameForDisplay(targetIndex) or nil,
+		Text = entry[ENTRY_FIELD.Text],
+		Language = entry[ENTRY_FIELD.Language],
+		Channel = channelIndex and ChatteryLogs.Channels[channelIndex] or nil,
+		Flags = entry[ENTRY_FIELD.Flags]
+	};
+end
+
 ---@param retentionDays number
 local function PruneSegments(retentionDays)
 	local cutoff = time() - (retentionDays * SECONDS_PER_DAY);
@@ -329,6 +389,7 @@ local function BeginSegment()
 	};
 
 	tinsert(ChatteryLogs.Segments, CURRENT_SEGMENT);
+	Registry:TriggerEvent(Events.CHAT_LOG_SESSION_CREATED, #ChatteryLogs.Segments);
 end
 
 ---@param event string
@@ -372,7 +433,7 @@ local function OnChatMessage(event, text, playerName, languageName, specialFlags
 	};
 
 	tinsert(CURRENT_SEGMENT.Entries, entry);
-	Registry:TriggerEvent(Events.CHAT_LOG_ENTRY_ADDED, entry, CURRENT_SEGMENT);
+	Registry:TriggerEvent(Events.CHAT_LOG_ENTRY_ADDED, #ChatteryLogs.Segments, #CURRENT_SEGMENT.Entries);
 end
 
 ------------
@@ -424,6 +485,61 @@ Registry:RegisterCallback(Events.SETTING_CHANGED, function(_, setting, value)
 		end
 	end
 end, ChatLog);
+
+---@return ChatteryChatLogSessionInfo[] sessions newest first
+function ChatLog.GetSessions()
+	local sessions = {};
+
+	for index = #ChatteryLogs.Segments, 1, -1 do
+		tinsert(sessions, BuildSessionInfo(index));
+	end
+
+	return sessions;
+end
+
+---@param sessionIndex number
+---@return ChatteryChatLogEntryInfo[]?
+function ChatLog.GetSessionEntries(sessionIndex)
+	local segment = ChatteryLogs.Segments[sessionIndex];
+	if not segment then
+		return nil;
+	end
+
+	local entries = {};
+	for _, entry in ipairs(segment.Entries) do
+		tinsert(entries, BuildEntryInfo(entry));
+	end
+
+	return entries;
+end
+
+---@param sessionIndex number
+---@return ChatteryChatLogSessionInfo?
+function ChatLog.GetSessionInfo(sessionIndex)
+	if not ChatteryLogs.Segments[sessionIndex] then
+		return nil;
+	end
+	return BuildSessionInfo(sessionIndex);
+end
+
+---@param sessionIndex number
+---@param entryIndex number
+---@return ChatteryChatLogEntryInfo?
+function ChatLog.GetEntryInfo(sessionIndex, entryIndex)
+	local segment = ChatteryLogs.Segments[sessionIndex];
+	local entry = segment and segment.Entries[entryIndex];
+	if not entry then
+		return nil;
+	end
+	return BuildEntryInfo(entry);
+end
+
+---@return number? index
+function ChatLog.GetCurrentSessionIndex()
+	if CURRENT_SEGMENT then
+		return #ChatteryLogs.Segments;
+	end
+end
 
 ---@param count number?
 function ChatLog.DebugPrintLast(count)

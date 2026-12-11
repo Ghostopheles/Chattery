@@ -28,6 +28,22 @@
 			</Layer>
 		</Layers>
 
+		<Frames>
+			<Frame parentKey="Pointer">
+				<Size x="37" y="84"/>
+
+				<Anchors>
+					<Anchor point="CENTER" relativePoint="RIGHT" x="-8" y="0"/>
+				</Anchors>
+
+				<Layers>
+					<Layer level="ARTWORK">
+						<Texture parentKey="Texture" atlas="glues-characterSelect-icon-restoreCharacter-pointer" setAllPoints="true"/>
+					</Layer>
+				</Layers>
+			</Frame>
+		</Frames>
+
         <Scripts>
             <OnLoad method="OnLoad"/>
         </Scripts>

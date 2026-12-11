@@ -33,8 +33,8 @@
 			<Frame parentKey="ScrollBox" inherits="WowScrollBoxList"/>
 			<EventFrame parentKey="ScrollBar" inherits="MinimalScrollBar">
 				<Anchors>
-					<Anchor point="TOPRIGHT" x="-10" y="-10" relativeKey="$parent.HeaderText" relativePoint="BOTTOMRIGHT"/>
-					<Anchor point="BOTTOMRIGHT" x="-10" y="10"/>
+					<Anchor point="TOPRIGHT" x="10" y="-10" relativeKey="$parent.HeaderText" relativePoint="BOTTOMRIGHT"/>
+					<Anchor point="BOTTOMRIGHT" x="0" y="10"/>
 				</Anchors>
 			</EventFrame>
 		</Frames>

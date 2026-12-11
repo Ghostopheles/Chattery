@@ -23,3 +23,7 @@ end
 function ChatteryHistorySessionButtonMixin:SetNumEntries(numEntries)
 	self.NumEntriesText:SetFormattedText("Messages: %d", numEntries);
 end
+
+function ChatteryHistorySessionButtonMixin:SetSelected(selected)
+	self.Pointer:SetShown(selected);
+end

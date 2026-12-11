@@ -8,7 +8,7 @@ ChatteryHistorySidebarMixin = {};
 function ChatteryHistorySidebarMixin:OnLoad()
 	local anchorsWithScrollBar = {
         CreateAnchor("TOPLEFT", self.HeaderText, "BOTTOMLEFT", -5, -10),
-        CreateAnchor("TOPRIGHT", self.ScrollBar, "TOPLEFT", -5, -5),
+        CreateAnchor("TOPRIGHT", self.ScrollBar, "TOPLEFT", -8, -5),
         CreateAnchor("BOTTOM", self, "BOTTOM", 0, 5);
     };
 
@@ -25,6 +25,7 @@ function ChatteryHistorySidebarMixin:OnLoad()
 	---@param data ChatteryChatLogSessionInfo
     local function Initializer(frame, data)
 		frame:Init(data);
+		frame:SetSelected(self.SelectionBehavior:IsElementDataSelected(data));
 		frame:SetScript("OnClick", function()
 			self.SelectionBehavior:Select(frame);
 		end);
@@ -37,14 +38,18 @@ function ChatteryHistorySidebarMixin:OnLoad()
 	ScrollUtil.InitScrollBoxListWithScrollBar(self.ScrollBox, self.ScrollBar, self.ScrollView);
 
 	local function OnSelectionChanged(_, elementData, selected)
-		-- TODO: add visuals to selection
+		local frame = self.ScrollBox:FindFrame(elementData);
 		if selected then
 			Registry:TriggerEvent(Events.CHAT_LOG_SESSION_SELECTED, elementData.Index);
 		end
+
+		if frame then
+			frame:SetSelected(selected);
+		end
 	end
 
-	self.SelectionBehavior = ScrollUtil.AddSelectionBehavior(self.ScrollBox);
-	self.SelectionBehavior:RegisterCallback(SelectionBehaviorMixin.Event.OnSelectionChanged, OnSelectionChanged);
+	self.SelectionBehavior = ScrollUtil.AddSelectionBehavior(self.ScrollBox, SelectionBehaviorFlags.Intrusive);
+	self.SelectionBehavior:RegisterCallback(SelectionBehaviorMixin.Event.OnSelectionChanged, OnSelectionChanged, self);
 
 	Registry:RegisterCallback(Events.CHAT_LOG_ENTRY_ADDED, self.OnChatLogEntryAdded, self);
 end

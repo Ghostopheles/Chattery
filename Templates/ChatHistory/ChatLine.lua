@@ -3,20 +3,6 @@ local ChatLog = Chattery.ChatLog;
 
 ------------
 
-local OUTGOING_ATLAS = "NPE_ArrowRight";
-local INCOMING_ATLAS = "NPE_ArrowLeft";
-local DIRECTION_ICON_SIZE_X = 17;
-local DIRECTION_ICON_SIZE_Y = 20;
-
-local OUTGOING_ATLAS_MARKUP = CreateAtlasMarkup(OUTGOING_ATLAS, DIRECTION_ICON_SIZE_X, DIRECTION_ICON_SIZE_Y);
-local INCOMING_ATLAS_MARKUP = CreateAtlasMarkup(INCOMING_ATLAS, DIRECTION_ICON_SIZE_X, DIRECTION_ICON_SIZE_Y);
-
-------------
-
-local CLASS_COLOR_CACHE = {};
-
-------------
-
 ChatteryHistoryChatLineMixin = {};
 
 function ChatteryHistoryChatLineMixin:OnLoad()
@@ -51,9 +37,11 @@ function ChatteryHistoryChatLineMixin:FormatText(data)
 		class = data.SenderClass;
 	end
 
-	local classColor = C_ClassColor.GetClassColor(class);
-	assert(classColor, "No class color for " .. format("'%s'", class));
-	name = format(nameFmt, classColor:WrapTextInColorCode(name));
+	if class then
+		local classColor = C_ClassColor.GetClassColor(class);
+		name = classColor:WrapTextInColorCode(name);
+	end
+	name = format(nameFmt, name);
 
 	str:Append(name);
 	str:Space();
@@ -61,9 +49,6 @@ function ChatteryHistoryChatLineMixin:FormatText(data)
 	local chatColor = C_ChatInfo.GetColorForChatType(data.ChatTypeName);
 	assert(chatColor, "No chat color for chat type " .. format("'%s'", data.ChatTypeName));
 	str:SetColor(chatColor);
-
-
-	self:UpdateBackground(isOutgoing, chatColor);
 
 	str:Append(data.Text);
 	return tostring(str);

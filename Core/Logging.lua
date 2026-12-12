@@ -224,8 +224,8 @@ local LOG_CHAT_TYPE = {
 	TEXT_EMOTE = 4,
 	WHISPER = 5,
 	WHISPER_INFORM = 6,
-	BNET_WHISPER = 7,
-	BNET_WHISPER_INFORM = 8,
+	BN_WHISPER = 7,
+	BN_WHISPER_INFORM = 8,
 	PARTY = 9,
 	PARTY_LEADER = 10,
 	RAID = 11,
@@ -247,8 +247,8 @@ local EVENT_TO_TYPE = {
 	CHAT_MSG_TEXT_EMOTE = LOG_CHAT_TYPE.TEXT_EMOTE,
 	CHAT_MSG_WHISPER = LOG_CHAT_TYPE.WHISPER,
 	CHAT_MSG_WHISPER_INFORM = LOG_CHAT_TYPE.WHISPER_INFORM,
-	CHAT_MSG_BN_WHISPER = LOG_CHAT_TYPE.BNET_WHISPER,
-	CHAT_MSG_BN_WHISPER_INFORM = LOG_CHAT_TYPE.BNET_WHISPER_INFORM,
+	CHAT_MSG_BN_WHISPER = LOG_CHAT_TYPE.BN_WHISPER,
+	CHAT_MSG_BN_WHISPER_INFORM = LOG_CHAT_TYPE.BN_WHISPER_INFORM,
 	CHAT_MSG_PARTY = LOG_CHAT_TYPE.PARTY,
 	CHAT_MSG_PARTY_LEADER = LOG_CHAT_TYPE.PARTY_LEADER,
 	CHAT_MSG_RAID = LOG_CHAT_TYPE.RAID,
@@ -263,7 +263,12 @@ local EVENT_TO_TYPE = {
 
 local OUTGOING_TYPES = {
 	[LOG_CHAT_TYPE.WHISPER_INFORM] = true,
-	[LOG_CHAT_TYPE.BNET_WHISPER_INFORM] = true
+	[LOG_CHAT_TYPE.BN_WHISPER_INFORM] = true
+};
+
+local WHISPER_TYPES = {
+	[LOG_CHAT_TYPE.WHISPER] = true,
+	[LOG_CHAT_TYPE.BN_WHISPER] = true
 };
 
 ---@enum ChatteryChatLogEntryField
@@ -538,6 +543,22 @@ end
 function ChatLog.GetCurrentSessionIndex()
 	if CURRENT_SEGMENT then
 		return #ChatteryLogs.Segments;
+	end
+end
+
+---@param entry ChatteryChatLogEntryInfo
+---@return boolean
+function ChatLog.IsOutgoingWhisperChatEntry(entry)
+	local chatType = entry.ChatType;
+	local playerIsSender = Utils.PlayerIsMe(entry.SenderName);
+	local playerIsTarget = Utils.PlayerIsMe(entry.TargetName);
+
+	if playerIsSender and OUTGOING_TYPES[chatType] then
+		return true;
+	elseif (playerIsSender and playerIsTarget) or WHISPER_TYPES[chatType] then
+		return false;
+	else
+		return playerIsSender;
 	end
 end
 

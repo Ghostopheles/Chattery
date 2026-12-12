@@ -3,7 +3,7 @@
 
     <Include file="ChatLine.lua"/>
 
-	<Frame name="ChatteryHistoryChatLineTemplate" mixin="ChatteryHistoryChatLineTemplate" virtual="true">
+	<Frame name="ChatteryHistoryChatLineTemplate" mixin="ChatteryHistoryChatLineMixin" virtual="true">
 		<Size y="18"/>
 		<Layers>
 			<Layer level="ARTWORK">
@@ -14,6 +14,25 @@
 					</Anchors>
 				</FontString>
 			</Layer>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="Background" atlas="glues-characterSelect-GS-TopHUD-right" hidden="true">
+					<Anchors>
+						<Anchor point="TOPLEFT"/>
+						<Anchor point="BOTTOMRIGHT" relativePoint="BOTTOM"/>
+					</Anchors>
+				</Texture>
+				<Texture parentKey="LeftIcon" atlas="VAS-charList-arrow-line-glow2">
+					<Size x="14"/>
+					<Anchors>
+						<Anchor point="TOPLEFT"/>
+						<Anchor point="BOTTOMLEFT"/>
+					</Anchors>
+				</Texture>
+			</Layer>
 		</Layers>
+
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+		</Scripts>
 	</Frame>
 </Ui>

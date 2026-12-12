@@ -81,6 +81,7 @@ function ChatteryHistorySearchBarMixin:OnLoad()
 
 	self.EditBox.ClearButton:SetScript("OnClick", function()
 		self.EditBox:SetText("");
+		self:Search();
 	end);
 end
 
@@ -318,16 +319,19 @@ function ChatteryHistoryChatFrameMixin:ShowSearchResults()
 end
 
 function ChatteryHistoryChatFrameMixin:OnChatLogEntryAdded(sessionIndex, numEntries)
-	if not self:IsSessionInScope(sessionIndex) then
+	if not self.DataProvider or not self:IsSessionInScope(sessionIndex) then
 		return;
 	end
 
-	if not self.ActiveQuery then
-		local scrollToEnd = Settings.GetSetting(Setting.ChatLogAutoScrollEnabled);
-		self:Refresh(scrollToEnd);
-	elseif LogSearch.MatchesEntry(self.ActiveQuery, sessionIndex, numEntries) then
-		self:EnsureHeader(sessionIndex);
-		self.DataProvider:Insert(CreateEntryRow(sessionIndex, numEntries));
+	if self.ActiveQuery and not LogSearch.MatchesEntry(self.ActiveQuery, sessionIndex, numEntries) then
+		return;
+	end
+
+	self:EnsureHeader(sessionIndex);
+	self.DataProvider:Insert(CreateEntryRow(sessionIndex, numEntries));
+
+	if Settings.GetSetting(Setting.ChatLogAutoScrollEnabled) then
+		self.ScrollBox:ScrollToEnd();
 	end
 end
 
@@ -347,9 +351,7 @@ function ChatteryHistoryChatFrameMixin:ResetDataProvider()
 	end);
 
 	self.HeaderSessions = {};
-
-	local retainScrollPosition = true;
-	self.ScrollView:SetDataProvider(self.DataProvider, retainScrollPosition);
+	self.ScrollView:SetDataProvider(self.DataProvider);
 end
 
 ---@param sessionIndex number

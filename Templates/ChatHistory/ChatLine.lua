@@ -10,11 +10,6 @@ end
 
 ---@param data ChatteryChatLogEntryInfo
 function ChatteryHistoryChatLineTemplate:FormatText(data)
-	if not data.Timestamp then
-		DevTools_Dump(data);
-		return;
-	end
-
 	local timestampFormat = GRAY_FONT_COLOR:WrapTextInColorCode("%s");
 	local textFormat = timestampFormat .. " [%s]: %s";
 

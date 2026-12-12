@@ -205,7 +205,7 @@ function ChatteryHistoryChatFrameMixin:OnLoad()
 
 	Registry:RegisterCallback(Events.CHAT_LOG_SEARCH_QUERY_CHANGED, self.OnSearchQueryChanged, self);
 
-	self.ScrollBox:SetPanExtent(50);
+	self.ScrollBox:SetPanExtent(75);
 
 	--- auto scroll checkbox
 	local autoScrollCheckbox = self.AutoScrollCheckbox;

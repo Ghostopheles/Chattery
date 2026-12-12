@@ -83,7 +83,7 @@
 		<Frames>
 			<Frame parentKey="SearchBar" inherits="ChatteryHistorySearchBarTemplate">
 				<Anchors>
-					<Anchor point="TOP" y="-5"/>
+					<Anchor point="TOPLEFT" x="8" y="-5"/>
 				</Anchors>
 			</Frame>
 

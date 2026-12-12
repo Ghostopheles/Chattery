@@ -16,19 +16,37 @@
 			<EditBox parentKey="EditBox" autoFocus="false" setAllPoints="true">
 				<Layers>
 					<Layer level="OVERLAY">
-						<FontString parentKey="Instructions" font="GameFontNormalHuge" text="SEARCH" justifyH="LEFT" justifyV="MIDDLE">
+						<FontString parentKey="Instructions" font="GameFontNormalHuge" justifyH="LEFT" justifyV="MIDDLE">
 							<Anchors>
 								<Anchor point="TOPLEFT" x="8"/>
 								<Anchor point="BOTTOMRIGHT"/>
 							</Anchors>
 							<Color r="0.5" g="0.5" b="0.5" a="1" />
 						</FontString>
+
+						<Texture parentKey="SearchIcon" atlas="common-search-magnifyingglass">
+							<Size x="24" y="24"/>
+							<Anchors>
+								<Anchor point="RIGHT" x="-8"/>
+							</Anchors>
+						</Texture>
 					</Layer>
 				</Layers>
 				<FontString parentKey="FontString" font="GameFontNormalHuge">
 					<Color r="1" g="1" b="1" a="1" />
 				</FontString>
 				<TextInsets left="8" right="8" top="0" bottom="0"/>
+
+				<Frames>
+					<Button parentKey="ClearButton" hidden="true">
+						<Size x="20" y="20"/>
+						<Anchors>
+							<Anchor point="RIGHT" x="-8"/>
+						</Anchors>
+						<NormalTexture atlas="common-search-clearbutton" setAllPoints="true"/>
+					</Button>
+				</Frames>
+
 			</EditBox>
 			<Frame parentKey="Border" inherits="NineSlicePanelTemplate" setAllPoints="true"/>
 		</Frames>

@@ -71,11 +71,22 @@ function ChatteryHistorySearchBarMixin:OnLoad()
 
 	NineSliceUtil.ApplyLayout(self.Border, BORDER_NINESLICE);
 	self.Border:DesaturateHierarchy(1);
+
+	instructions = "Search your chat history";
+	self.EditBox.Instructions:SetText(instructions);
+
+	self.EditBox.ClearButton:SetScript("OnClick", function()
+		self.EditBox:SetText("");
+	end);
 end
 
 function ChatteryHistorySearchBarMixin:OnTextChanged(userInput)
 	local text = self.EditBox:GetText();
-	self.EditBox.Instructions:SetShown(not text or text == "");
+	local shouldShow = not text or text == "";
+
+	self.EditBox.Instructions:SetShown(shouldShow);
+	self.EditBox.SearchIcon:SetShown(shouldShow);
+	self.EditBox.ClearButton:SetShown(not shouldShow);
 end
 
 function ChatteryHistorySearchBarMixin:OnEnterPressed()

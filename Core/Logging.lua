@@ -597,42 +597,50 @@ function ChatLog.IsOutgoingWhisperChatEntry(entry)
 	end
 end
 
----@param count number?
-function ChatLog.DebugPrintLast(count)
-	count = count or 1;
+---@param sessionIndex number
+---@return fun(): number?, table?
+function ChatLog.EnumerateRawEntries(sessionIndex)
+	local segment = ChatteryLogs.Segments[sessionIndex];
+	local entries = segment and segment.Entries or {};
+	local index = 0;
 
-	local typeNames = tInvert(LOG_CHAT_TYPE);
-	local printed = 0;
-	local segments = ChatteryLogs.Segments;
-
-	for segmentIndex = #segments, 1, -1 do
-		local entries = segments[segmentIndex].Entries;
-		for entryIndex = #entries, 1, -1 do
-			local entry = entries[entryIndex];
-			local channelID = entry[ENTRY_FIELD.Channel];
-
-			print(format("|cff5865F2[Chattery]|r seg %d / entry %d", segmentIndex, entryIndex));
-			print("  Time:", date("%Y-%m-%d %H:%M:%S", entry[ENTRY_FIELD.Timestamp]));
-			print("  Type:", typeNames[entry[ENTRY_FIELD.ChatType]] or entry[ENTRY_FIELD.ChatType]);
-			print("  Sender:", Lookup:GetSenderNameForDisplay(entry[ENTRY_FIELD.Sender]), entry[ENTRY_FIELD.Sender]);
-			print("  Target:", entry[ENTRY_FIELD.Target] and Lookup:GetSenderNameForDisplay(entry[ENTRY_FIELD.Target]) or "-");
-			print("  Language:", entry[ENTRY_FIELD.Language] or "-");
-			print("  Channel:", channelID and ChatteryLogs.Channels[channelID] or "-");
-			print("  Flags:", entry[ENTRY_FIELD.Flags] or "-");
-			print("  Text:", entry[ENTRY_FIELD.Text]);
-
-			printed = printed + 1;
-			if printed >= count then
-				return;
-			end
+	return function()
+		index = index + 1;
+		local entry = entries[index];
+		if entry then
+			return index, entry;
 		end
-	end
+	end;
+end
 
-	if printed == 0 then
-		print("|cff5865F2[Chattery]|r No log entries.");
-	end
+---@param sessionIndex number
+---@param entryIndex number
+---@return table?
+function ChatLog.GetRawEntry(sessionIndex, entryIndex)
+	local segment = ChatteryLogs.Segments[sessionIndex];
+	return segment and segment.Entries[entryIndex];
+end
+
+---@param sessionIndex number
+---@return number?
+function ChatLog.GetSessionOwner(sessionIndex)
+	local segment = ChatteryLogs.Segments[sessionIndex];
+	return segment and segment.Owner;
+end
+
+---@return ChatteryChatLogCharacter[]
+function ChatLog.GetCharacters()
+	return ChatteryLogs.Characters;
+end
+
+---@return string[]
+function ChatLog.GetChannels()
+	return ChatteryLogs.Channels;
 end
 
 ------------
+
+ChatLog.EntryField = ENTRY_FIELD;
+ChatLog.ChatType = LOG_CHAT_TYPE;
 
 Chattery.ChatLog = ChatLog;

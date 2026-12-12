@@ -2,6 +2,7 @@ local Events = Chattery.Events;
 local Registry = Chattery.EventRegistry;
 local ChatLog = Chattery.ChatLog;
 local Utils = Chattery.Utils;
+local LogSearch = Chattery.LogSearch;
 
 ------------
 
@@ -108,9 +109,7 @@ function ChatteryHistorySearchBarMixin:OnArrowPressed(key)
 end
 
 function ChatteryHistorySearchBarMixin:Search(query)
-	if not query or query == "" then
-		return;
-	end
+	Registry:TriggerEvent(Events.CHAT_LOG_SEARCH_QUERY_CHANGED, query or "");
 end
 
 ------------
@@ -200,6 +199,10 @@ function ChatteryHistoryChatFrameMixin:OnLoad()
 	self.ScrollToEndButton.Anim.HideOnAnimFinish = true;
 
 	self.ScrollBox:RegisterCallback(BaseScrollBoxEvents.OnScroll, self.OnScroll, self);
+
+	Registry:RegisterCallback(Events.CHAT_LOG_SEARCH_QUERY_CHANGED, self.OnSearchQueryChanged, self);
+
+	self.ScrollBox:SetPanExtent(10);
 end
 
 function ChatteryHistoryChatFrameMixin:OnSessionSelected(sessionIndex)
@@ -208,24 +211,7 @@ function ChatteryHistoryChatFrameMixin:OnSessionSelected(sessionIndex)
 	end
 
 	self.CurrentSession = sessionIndex;
-
-	if ChatLog.IsLiveSession(sessionIndex) then
-		self:ShowAllSessions();
-	else
-		self:ShowSession(sessionIndex);
-	end
-end
-
-function ChatteryHistoryChatFrameMixin:OnChatLogEntryAdded(sessionIndex, numEntries)
-	if sessionIndex ~= self.CurrentSession then
-		return;
-	end
-
-	if ChatLog.IsLiveSession(sessionIndex) then
-		self:ShowAllSessions();
-	else
-		self:ShowSession(sessionIndex);
-	end
+	self:Refresh();
 end
 
 function ChatteryHistoryChatFrameMixin:OnScroll(scrollPercentage, visibleExtentPercentage)
@@ -252,6 +238,76 @@ function ChatteryHistoryChatFrameMixin:OnScroll(scrollPercentage, visibleExtentP
 	end
 end
 
+function ChatteryHistoryChatFrameMixin:OnSearchQueryChanged(queryText)
+	local query = LogSearch.Compile(queryText);
+	self.ActiveQuery = not query.IsEmpty and query or nil;
+	self:Refresh();
+end
+
+function ChatteryHistoryChatFrameMixin:Refresh()
+	if self.ActiveQuery then
+		self:ShowSearchResults();
+	elseif ChatLog.IsLiveSession(self.CurrentSession) then
+		self:ShowAllSessions();
+	else
+		self:ShowSession(self.CurrentSession);
+	end
+end
+
+---@return number[]
+function ChatteryHistoryChatFrameMixin:GetScopeSessions()
+	if not ChatLog.IsLiveSession(self.CurrentSession) then
+		return { self.CurrentSession };
+	end
+
+	local indices = {};
+	for _, session in ipairs(ChatLog.GetSessions()) do
+		tinsert(indices, session.Index);
+	end
+	return indices;
+end
+
+---@param sessionIndex number
+---@return boolean
+function ChatteryHistoryChatFrameMixin:IsSessionInScope(sessionIndex)
+	return sessionIndex == self.CurrentSession or ChatLog.IsLiveSession(self.CurrentSession);
+end
+
+---@param sessionIndex number
+---@param entryIndex number
+---@return ChatteryChatLogEntryInfo
+local function CreateEntryRow(sessionIndex, entryIndex)
+	local entry = ChatLog.GetEntryInfo(sessionIndex, entryIndex) --[[@as ChatteryChatLogEntryInfo]];
+	entry.SessionIndex = sessionIndex;
+	return entry;
+end
+
+function ChatteryHistoryChatFrameMixin:ShowSearchResults()
+	self:ResetDataProvider();
+
+	local entries = {};
+	for _, result in ipairs(LogSearch.Run(self.ActiveQuery, self:GetScopeSessions())) do
+		self:EnsureHeader(result.SessionIndex);
+		tinsert(entries, CreateEntryRow(result.SessionIndex, result.EntryIndex));
+	end
+
+	self.DataProvider:InsertTable(entries);
+	self.ScrollBox:ScrollToEnd();
+end
+
+function ChatteryHistoryChatFrameMixin:OnChatLogEntryAdded(sessionIndex, numEntries)
+	if not self:IsSessionInScope(sessionIndex) then
+		return;
+	end
+
+	if not self.ActiveQuery then
+		self:Refresh();
+	elseif LogSearch.MatchesEntry(self.ActiveQuery, sessionIndex, numEntries) then
+		self:EnsureHeader(sessionIndex);
+		self.DataProvider:Insert(CreateEntryRow(sessionIndex, numEntries));
+	end
+end
+
 function ChatteryHistoryChatFrameMixin:ResetDataProvider()
 	self.DataProvider = CreateDataProvider();
 	self.DataProvider:SetSortComparator(function(a, b)
@@ -267,8 +323,17 @@ function ChatteryHistoryChatFrameMixin:ResetDataProvider()
 		return a.Timestamp < b.Timestamp;
 	end);
 
+	self.HeaderSessions = {};
+
 	local retainScrollPosition = true;
 	self.ScrollView:SetDataProvider(self.DataProvider, retainScrollPosition);
+end
+
+---@param sessionIndex number
+function ChatteryHistoryChatFrameMixin:EnsureHeader(sessionIndex)
+	if not self.HeaderSessions[sessionIndex] then
+		self:AddHeader(sessionIndex);
+	end
 end
 
 function ChatteryHistoryChatFrameMixin:AddHeader(sessionIndex)
@@ -303,6 +368,7 @@ function ChatteryHistoryChatFrameMixin:AddHeader(sessionIndex)
 		SessionIndex = sessionIndex,
 	};
 
+	self.HeaderSessions[sessionIndex] = true;
 	self.DataProvider:Insert(data);
 end
 

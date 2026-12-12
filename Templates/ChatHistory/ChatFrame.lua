@@ -182,6 +182,13 @@ function ChatteryHistoryChatFrameMixin:OnLoad()
 
 	Registry:RegisterCallback(Events.CHAT_LOG_SESSION_SELECTED, self.OnSessionSelected, self);
 	Registry:RegisterCallback(Events.CHAT_LOG_ENTRY_ADDED, self.OnChatLogEntryAdded, self);
+
+	self.ScrollToEndButton:SetScript("OnClick", function()
+		self.ScrollBox:ScrollToEnd();
+	end);
+	self.ScrollToEndButton.Anim.HideOnAnimFinish = true;
+
+	self.ScrollBox:RegisterCallback(BaseScrollBoxEvents.OnScroll, self.OnScroll, self);
 end
 
 function ChatteryHistoryChatFrameMixin:OnSessionSelected(sessionIndex)
@@ -207,6 +214,22 @@ function ChatteryHistoryChatFrameMixin:OnChatLogEntryAdded(sessionIndex, numEntr
 		self:ShowAllSessions();
 	else
 		self:ShowSession(sessionIndex);
+	end
+end
+
+function ChatteryHistoryChatFrameMixin:OnScroll(scrollPercentage)
+	local button = self.ScrollToEndButton;
+	local isShown = button:IsShown();
+	local shouldShow = scrollPercentage < 0.95;
+
+	if shouldShow == isShown then
+		return;
+	end
+
+	if shouldShow and not isShown then
+		button.Anim:SlideInFromBottom();
+	elseif not shouldShow and isShown then
+		button.Anim:SlideOutToBottom();
 	end
 end
 

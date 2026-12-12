@@ -76,6 +76,21 @@
 					<Anchor point="BOTTOMRIGHT" x="-10" y="5"/>
 				</Anchors>
 			</EventFrame>
+
+			<Button parentKey="ScrollToEndButton">
+				<Size x="125" y="30"/>
+				<Anchors>
+					<Anchor point="BOTTOM" y="35"/>
+				</Anchors>
+
+				<ButtonText parentKey="Text" font="GameFontWhite" text="Scroll to Bottom" justifyH="CENTER" justifyV="MIDDLE" setAllPoints="true"/>
+				<NormalTexture parentKey="NormalTexture" atlas="shop-card-wide-text-shadow" setAllPoints="true"/>
+				<HighlightTexture parentKey="HighlightTexture" atlas="UI-Dream-Highlight-Bottom" setAllPoints="true" desaturated="true" alpha="0.45"/>
+
+				<Animations>
+					<AnimationGroup parentKey="Anim" inherits="ChatterySlideInAnimTemplate"/>
+				</Animations>
+			</Button>
 		</Frames>
 
         <Scripts>

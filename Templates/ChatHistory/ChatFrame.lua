@@ -5,6 +5,7 @@ local Utils = Chattery.Utils;
 local LogSearch = Chattery.LogSearch;
 local Setting = Chattery.Setting;
 local Settings = Chattery.Settings;
+local Strings = Chattery.Strings;
 
 ------------
 
@@ -75,7 +76,7 @@ function ChatteryHistorySearchBarMixin:OnLoad()
 	NineSliceUtil.ApplyLayout(self.Border, BORDER_NINESLICE);
 	self.Border:DesaturateHierarchy(1);
 
-	instructions = "Search your chat history";
+	instructions = Strings.CHAT_LOG_SEARCH_INSTRUCTIONS;
 	self.EditBox.Instructions:SetText(instructions);
 
 	self.EditBox.ClearButton:SetScript("OnClick", function()
@@ -212,6 +213,14 @@ function ChatteryHistoryChatFrameMixin:OnLoad()
 	autoScrollCheckbox:SetChecked(Settings.GetSetting(Setting.ChatLogAutoScrollEnabled));
 	autoScrollCheckbox:HookScript("OnClick", function()
 		Settings.SetSetting(Setting.ChatLogAutoScrollEnabled, autoScrollCheckbox:GetChecked());
+	end);
+	autoScrollCheckbox:HookScript("OnEnter", function()
+		GameTooltip:SetOwner(autoScrollCheckbox, "ANCHOR_TOPLEFT");
+		GameTooltip:SetText(Strings.CHAT_LOG_AUTO_SCROLL_CHECKBOX_TOOLTIP, 1, 1, 1);
+		GameTooltip:Show();
+	end);
+	autoScrollCheckbox:HookScript("OnLeave", function()
+		GameTooltip:Hide();
 	end);
 end
 

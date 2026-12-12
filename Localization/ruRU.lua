@@ -26,11 +26,20 @@ local L = {
 	SETTING_SHOW_CHARACTER_COUNT_LABEL = "Показывать счётчик символов сообщения",
 	SETTING_SHOW_CHARACTER_COUNT_HINT = "Показывает текущую и максимальную длину сообщения в поле чата",
 
+	SETTING_ENABLE_CHAT_LOGGING_LABEL = "Включить запись чата",
+	SETTING_ENABLE_CHAT_LOGGING_HINT = "Записывает все сообщения чата для последующего поиска или воспоминаний.",
+
+	SETTING_CHAT_LOG_RETENTION_DAYS_LABEL = "Максимальный возраст сессий чата (дни)",
+	SETTING_CHAT_LOG_RETENTION_DAYS_HINT = "Сохранённые сессии чата старше этого значения будут удалены.",
+
 	NOTIF_HW_PROMPT = "Нажмите [Enter], чтобы продолжить",
 	NOTIF_MSG_THROTTLED = "Сообщение ограничено",
 	NOTIF_WAITING_FOR_THROTTLE = "Ожидание...",
 
-	MINIMAP_BUTTON_TOOLTIP_HELP_TEXT = "ЛКМ: Открыть/закрыть окно настроек\nShift+ЛКМ: Скрыть эту кнопку"
+	MINIMAP_BUTTON_TOOLTIP_HELP_TEXT = "ЛКМ: Открыть/закрыть окно настроек\nShift+ЛКМ: Скрыть эту кнопку",
+
+	CHAT_LOG_SEARCH_INSTRUCTIONS = "Поиск по истории чата",
+	CHAT_LOG_AUTO_SCROLL_CHECKBOX_TOOLTIP = "Прокручивать к новому сообщению при каждом его появлении.",
 };
 
 ------------

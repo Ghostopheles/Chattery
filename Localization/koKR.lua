@@ -26,11 +26,20 @@ local L = {
 	SETTING_SHOW_CHARACTER_COUNT_LABEL = "메시지 글자 수 표시",
 	SETTING_SHOW_CHARACTER_COUNT_HINT = "채팅 입력창에 현재 및 최대 메시지 길이를 표시합니다",
 
+	SETTING_ENABLE_CHAT_LOGGING_LABEL = "채팅 기록 활성화",
+	SETTING_ENABLE_CHAT_LOGGING_HINT = "나중에 검색하거나 추억할 수 있도록 모든 채팅 메시지를 기록합니다.",
+
+	SETTING_CHAT_LOG_RETENTION_DAYS_LABEL = "채팅 세션 최대 보관 기간 (일)",
+	SETTING_CHAT_LOG_RETENTION_DAYS_HINT = "이 값보다 오래된 저장된 채팅 세션은 삭제됩니다.",
+
 	NOTIF_HW_PROMPT = "[Enter] 키를 눌러 계속",
 	NOTIF_MSG_THROTTLED = "메시지 제한됨",
 	NOTIF_WAITING_FOR_THROTTLE = "대기 중...",
 
-	MINIMAP_BUTTON_TOOLTIP_HELP_TEXT = "좌클릭: 설정 창 열기/닫기\nShift+클릭: 이 버튼 숨기기"
+	MINIMAP_BUTTON_TOOLTIP_HELP_TEXT = "좌클릭: 설정 창 열기/닫기\nShift+클릭: 이 버튼 숨기기",
+
+	CHAT_LOG_SEARCH_INSTRUCTIONS = "채팅 기록 검색",
+	CHAT_LOG_AUTO_SCROLL_CHECKBOX_TOOLTIP = "새 메시지가 도착할 때마다 최신 메시지로 스크롤합니다.",
 };
 
 ------------

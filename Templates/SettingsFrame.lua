@@ -101,6 +101,11 @@ function ChatterySettingsFrameMixin:Setup()
         local template = SETTING_TYPE_TO_CONTROL_TEMPLATE[setting.type];
 
         local control = CreateFrame(template.type, nil, nil, template.name);
+
+		if setting.type == "number" then
+			control:SetNumeric(true);
+		end
+
         control:Bind(setting.name);
 
         local container = MakeContainer(setting.text, control, i);

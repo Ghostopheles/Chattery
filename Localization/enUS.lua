@@ -28,11 +28,20 @@ local L = {
 	SETTING_SHOW_CHARACTER_COUNT_LABEL = "Show Message Character count",
 	SETTING_SHOW_CHARACTER_COUNT_HINT = "Show the current and max message length on the chat editbox",
 
+	SETTING_ENABLE_CHAT_LOGGING_LABEL = "Enable chat logging",
+	SETTING_ENABLE_CHAT_LOGGING_HINT = "Logs all chat messages for later searching or reminiscing.",
+
+	SETTING_CHAT_LOG_RETENTION_DAYS_LABEL = "Maximum chat session age (days)",
+	SETTING_CHAT_LOG_RETENTION_DAYS_HINT = "Saved chat sessions older than this value will be pruned.",
+
 	NOTIF_HW_PROMPT = "Press [Enter] to continue",
 	NOTIF_MSG_THROTTLED = "Message throttled",
 	NOTIF_WAITING_FOR_THROTTLE = "Waiting...",
 
-	MINIMAP_BUTTON_TOOLTIP_HELP_TEXT = "Left-click: Toggle settings frame\nShift-click: Hide this button"
+	MINIMAP_BUTTON_TOOLTIP_HELP_TEXT = "Left-click: Toggle settings frame\nShift-click: Hide this button",
+
+	CHAT_LOG_SEARCH_INSTRUCTIONS = "Search your chat history",
+	CHAT_LOG_AUTO_SCROLL_CHECKBOX_TOOLTIP = "Scroll to the newest message whenever one arrives.",
 };
 
 ------------

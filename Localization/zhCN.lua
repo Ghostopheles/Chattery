@@ -26,11 +26,20 @@ local L = {
 	SETTING_SHOW_CHARACTER_COUNT_LABEL = "显示消息字符计数",
 	SETTING_SHOW_CHARACTER_COUNT_HINT = "在聊天输入框上显示当前和最大消息长度",
 
+	SETTING_ENABLE_CHAT_LOGGING_LABEL = "启用聊天记录",
+	SETTING_ENABLE_CHAT_LOGGING_HINT = "记录所有聊天消息，以便日后搜索或回味。",
+
+	SETTING_CHAT_LOG_RETENTION_DAYS_LABEL = "聊天会话最长保留时间（天）",
+	SETTING_CHAT_LOG_RETENTION_DAYS_HINT = "早于此值的已保存聊天会话将被清除。",
+
 	NOTIF_HW_PROMPT = "按 [Enter] 继续",
 	NOTIF_MSG_THROTTLED = "消息已限流",
 	NOTIF_WAITING_FOR_THROTTLE = "等待中...",
 
-	MINIMAP_BUTTON_TOOLTIP_HELP_TEXT = "左键点击：切换设置窗口\nShift+点击：隐藏此按钮"
+	MINIMAP_BUTTON_TOOLTIP_HELP_TEXT = "左键点击：切换设置窗口\nShift+点击：隐藏此按钮",
+
+	CHAT_LOG_SEARCH_INSTRUCTIONS = "搜索你的聊天记录",
+	CHAT_LOG_AUTO_SCROLL_CHECKBOX_TOOLTIP = "每当有新消息时滚动到最新消息。",
 };
 
 ------------

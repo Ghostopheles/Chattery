@@ -79,6 +79,7 @@
         <Scripts>
             <OnTextChanged method="OnTextChanged"/>
             <OnEnterPressed method="OnEnterPressed"/>
+			<OnEditFocusLost method="OnEditFocusLost"/>
         </Scripts>
     </EditBox>
 

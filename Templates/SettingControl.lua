@@ -157,6 +157,10 @@ function ChatterySettingControlEditboxMixin:OnTextChanged(userInput)
     end
 end
 
+function ChatterySettingControlEditboxMixin:OnEditFocusLost()
+	self:SyncValueToSetting();
+end
+
 function ChatterySettingControlEditboxMixin:OnEnterPressed()
     self:SyncValueToSetting();
 end

@@ -26,11 +26,20 @@ local L = {
 	SETTING_SHOW_CHARACTER_COUNT_LABEL = "Mostra conteggio caratteri messaggio",
 	SETTING_SHOW_CHARACTER_COUNT_HINT = "Mostra la lunghezza attuale e massima del messaggio nella casella di chat",
 
+	SETTING_ENABLE_CHAT_LOGGING_LABEL = "Abilita registrazione chat",
+	SETTING_ENABLE_CHAT_LOGGING_HINT = "Registra tutti i messaggi della chat per cercarli o ricordarli in seguito.",
+
+	SETTING_CHAT_LOG_RETENTION_DAYS_LABEL = "Età massima delle sessioni di chat (giorni)",
+	SETTING_CHAT_LOG_RETENTION_DAYS_HINT = "Le sessioni di chat salvate più vecchie di questo valore verranno eliminate.",
+
 	NOTIF_HW_PROMPT = "Premi [Invio] per continuare",
 	NOTIF_MSG_THROTTLED = "Messaggio limitato",
 	NOTIF_WAITING_FOR_THROTTLE = "In attesa...",
 
-	MINIMAP_BUTTON_TOOLTIP_HELP_TEXT = "Clic sinistro: Apri/chiudi le impostazioni\nMaiusc+clic: Nascondi questo pulsante"
+	MINIMAP_BUTTON_TOOLTIP_HELP_TEXT = "Clic sinistro: Apri/chiudi le impostazioni\nMaiusc+clic: Nascondi questo pulsante",
+
+	CHAT_LOG_SEARCH_INSTRUCTIONS = "Cerca nella cronologia della chat",
+	CHAT_LOG_AUTO_SCROLL_CHECKBOX_TOOLTIP = "Scorri fino al messaggio più recente ogni volta che ne arriva uno.",
 };
 
 ------------

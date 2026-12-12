@@ -16,13 +16,13 @@ function ChatteryHistoryChatLineMixin:Init(data)
 end
 
 function ChatteryHistoryChatLineMixin:FormatTime(timestamp)
-	return C_Intl.FormatTime(timestamp, Enum.DateTimeStyle.Short, "");
 end
 
 ---@param data ChatteryChatLogEntryInfo
 function ChatteryHistoryChatLineMixin:FormatText(data)
 	local str = Chattery.StringBuilder.New();
-	str:AppendWithColor(self:FormatTime(data.Timestamp), GRAY_FONT_COLOR);
+	local time = Utils.FormatTime(data.Timestamp);
+	str:AppendWithColor(time, GRAY_FONT_COLOR);
 	str:Space();
 
 	local isOutgoingWhisper = ChatLog.IsOutgoingWhisperChatEntry(data);

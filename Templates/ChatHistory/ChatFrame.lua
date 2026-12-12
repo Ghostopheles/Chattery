@@ -1,6 +1,7 @@
 local Events = Chattery.Events;
 local Registry = Chattery.EventRegistry;
 local ChatLog = Chattery.ChatLog;
+local Utils = Chattery.Utils;
 
 ------------
 
@@ -103,6 +104,38 @@ end
 
 ------------
 
+local HEADER_COLOR = CreateColor(0.75, 0.75, 0.75, 1);
+
+ChatteryHistoryChatFrameHeaderMixin = {};
+
+function ChatteryHistoryChatFrameHeaderMixin:OnLoad()
+	local left = self:CreateLine(nil, "ARTWORK"); ---@type Line
+	left:SetStartPoint("LEFT", 5, 0);
+	left:SetEndPoint("LEFT", self.Text, -5, 0);
+	left:SetColorTexture(HEADER_COLOR:GetRGBA());
+	left:SetThickness(1);
+	self.LeftLine = left;
+
+	local right = self:CreateLine(nil, "ARTWORK"); ---@type Line
+	right:SetStartPoint("RIGHT", self.Text, 5, 0);
+	right:SetEndPoint("RIGHT", -5, 0);
+	right:SetColorTexture(HEADER_COLOR:GetRGBA());
+	right:SetThickness(1);
+	self.RightLine = right;
+
+	self.Text:SetTextColor(HEADER_COLOR:GetRGBA());
+end
+
+function ChatteryHistoryChatFrameHeaderMixin:Init(data)
+	self:SetText(data.Text);
+end
+
+function ChatteryHistoryChatFrameHeaderMixin:SetText(text)
+	self.Text:SetText(text);
+end
+
+------------
+
 ChatteryHistoryChatFrameMixin = {};
 
 function ChatteryHistoryChatFrameMixin:OnLoad()
@@ -124,7 +157,11 @@ function ChatteryHistoryChatFrameMixin:OnLoad()
     local function Initializer(frame, data)
 		frame:Init(data);
     end
-    self.ScrollView:SetElementInitializer("ChatteryHistoryChatLineTemplate", Initializer);
+
+	self.ScrollView:SetElementFactory(function(factory, data)
+		local template = data.Template or "ChatteryHistoryChatLineTemplate";
+		return factory(template, Initializer);
+	end);
 
 	self.ScrollBar.canInterpolateScroll = true;
 	self.ScrollBox.canInterpolateScroll = true;
@@ -148,7 +185,18 @@ function ChatteryHistoryChatFrameMixin:OnLoad()
 end
 
 function ChatteryHistoryChatFrameMixin:OnSessionSelected(sessionIndex)
-	if self.CurrentSession == sessionIndex then
+	if sessionIndex == self.CurrentSession then
+		return;
+	end
+
+	self.CurrentSession = sessionIndex;
+
+	local entries = ChatLog.GetSessionEntries(sessionIndex);
+	self:SetEntries(entries);
+end
+
+function ChatteryHistoryChatFrameMixin:OnChatLogEntryAdded(sessionIndex, numEntries)
+	if sessionIndex ~= self.CurrentSession then
 		return;
 	end
 
@@ -156,14 +204,53 @@ function ChatteryHistoryChatFrameMixin:OnSessionSelected(sessionIndex)
 	self:SetEntries(entries);
 end
 
-function ChatteryHistoryChatFrameMixin:OnChatLogEntryAdded(sessionIndex, numEntries)
-	local entries = ChatLog.GetSessionEntries(sessionIndex);
-	self:SetEntries(entries);
-end
+function ChatteryHistoryChatFrameMixin:ResetDataProvider()
+	self.DataProvider = CreateDataProvider();
+	self.DataProvider:SetSortComparator(function(a, b)
+		if a.IsHeader then
+			return true;
+		end
 
-function ChatteryHistoryChatFrameMixin:SetEntries(entries)
-	self.DataProvider = CreateDataProvider(entries);
+		if b.IsHeader then
+			return false;
+		end
+
+		return a.Timestamp < b.Timestamp;
+	end);
 
 	local retainScrollPosition = true;
 	self.ScrollView:SetDataProvider(self.DataProvider, retainScrollPosition);
+end
+
+function ChatteryHistoryChatFrameMixin:AddHeader()
+	if not self.DataProvider then
+		self:ResetDataProvider();
+	end
+
+	local sessionInfo = ChatLog.GetSessionInfo(self.CurrentSession);
+	local startTime = Utils.FormatTime(sessionInfo.Start);
+	local endTime;
+	if sessionInfo.IsCurrent then
+		endTime = "Now";
+	else
+		endTime = Utils.FormatTime(sessionInfo.End);
+	end
+
+	local descriptor = Utils.GetRelativeTimeDescription(sessionInfo.Start, sessionInfo.End);
+
+	local text = format("%s | %s — %s", descriptor, startTime, endTime);
+
+	local data = {
+		Text = text,
+		Template = "ChatteryHistoryChatFrameHeaderTemplate",
+		IsHeader = true,
+	};
+
+	self.DataProvider:Insert(data);
+end
+
+function ChatteryHistoryChatFrameMixin:SetEntries(entries)
+	self:ResetDataProvider();
+	self:AddHeader();
+	self.DataProvider:InsertTable(entries);
 end

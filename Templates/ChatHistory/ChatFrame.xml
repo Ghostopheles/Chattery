@@ -38,6 +38,23 @@
 		</Scripts>
 	</Frame>
 
+	<Frame name="ChatteryHistoryChatFrameHeaderTemplate" mixin="ChatteryHistoryChatFrameHeaderMixin" virtual="true">
+		<Size y="25"/>
+		<Layers>
+			<Layer level="ARTWORK">
+				<FontString parentKey="Text" font="GameFontWhite" justifyH="LEFT" justifyV="MIDDLE">
+					<Anchors>
+						<Anchor point="LEFT" x="40" />
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+		</Scripts>
+	</Frame>
+
 	<Frame name="ChatteryHistoryChatFrameTemplate" mixin="ChatteryHistoryChatFrameMixin" virtual="true">
 		<Layers>
 			<Layer level="BACKGROUND">

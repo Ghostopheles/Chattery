@@ -17,7 +17,8 @@ local Setting = {
 	ShowMinimapButton = "ShowMinimapButton",
 	ShowCharacterCount = "ShowCharacterCount",
 	EnableChatLogging = "EnableChatLogging",
-	ChatLogRetentionDays = "ChatLogRetentionDays"
+	ChatLogRetentionDays = "ChatLogRetentionDays",
+	ChatLogAutoScrollEnabled = "ChatLogAutoScrollEnabled"
 };
 
 local defaultConfig = {
@@ -30,8 +31,9 @@ local defaultConfig = {
 	[Setting.EnableUndo] = true,
 	[Setting.ShowMinimapButton] = true,
 	[Setting.ShowCharacterCount] = true,
-	[Setting.EnableChatLogging] = false,
-	[Setting.ChatLogRetentionDays] = 7
+	[Setting.EnableChatLogging] = true,
+	[Setting.ChatLogRetentionDays] = 7,
+	[Setting.ChatLogAutoScrollEnabled] = true,
 };
 
 local configOrder = {

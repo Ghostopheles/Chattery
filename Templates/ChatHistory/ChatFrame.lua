@@ -3,6 +3,8 @@ local Registry = Chattery.EventRegistry;
 local ChatLog = Chattery.ChatLog;
 local Utils = Chattery.Utils;
 local LogSearch = Chattery.LogSearch;
+local Setting = Chattery.Setting;
+local Settings = Chattery.Settings;
 
 ------------
 
@@ -203,6 +205,14 @@ function ChatteryHistoryChatFrameMixin:OnLoad()
 	Registry:RegisterCallback(Events.CHAT_LOG_SEARCH_QUERY_CHANGED, self.OnSearchQueryChanged, self);
 
 	self.ScrollBox:SetPanExtent(50);
+
+	--- auto scroll checkbox
+	local autoScrollCheckbox = self.AutoScrollCheckbox;
+	autoScrollCheckbox.Text:SetText("Auto-scroll");
+	autoScrollCheckbox:SetChecked(Settings.GetSetting(Setting.ChatLogAutoScrollEnabled));
+	autoScrollCheckbox:HookScript("OnClick", function()
+		Settings.SetSetting(Setting.ChatLogAutoScrollEnabled, autoScrollCheckbox:GetChecked());
+	end);
 end
 
 function ChatteryHistoryChatFrameMixin:OnSessionSelected(sessionIndex)
@@ -211,7 +221,7 @@ function ChatteryHistoryChatFrameMixin:OnSessionSelected(sessionIndex)
 	end
 
 	self.CurrentSession = sessionIndex;
-	self:Refresh();
+	self:Refresh(true);
 end
 
 function ChatteryHistoryChatFrameMixin:OnScroll(scrollPercentage, visibleExtentPercentage)
@@ -241,16 +251,20 @@ end
 function ChatteryHistoryChatFrameMixin:OnSearchQueryChanged(queryText)
 	local query = LogSearch.Compile(queryText);
 	self.ActiveQuery = not query.IsEmpty and query or nil;
-	self:Refresh();
+	self:Refresh(true);
 end
 
-function ChatteryHistoryChatFrameMixin:Refresh()
+function ChatteryHistoryChatFrameMixin:Refresh(scrollToEnd)
 	if self.ActiveQuery then
 		self:ShowSearchResults();
 	elseif ChatLog.IsLiveSession(self.CurrentSession) then
 		self:ShowAllSessions();
 	else
 		self:ShowSession(self.CurrentSession);
+	end
+
+	if scrollToEnd then
+		self.ScrollBox:ScrollToEnd();
 	end
 end
 
@@ -292,7 +306,6 @@ function ChatteryHistoryChatFrameMixin:ShowSearchResults()
 	end
 
 	self.DataProvider:InsertTable(entries);
-	self.ScrollBox:ScrollToEnd();
 end
 
 function ChatteryHistoryChatFrameMixin:OnChatLogEntryAdded(sessionIndex, numEntries)
@@ -301,7 +314,8 @@ function ChatteryHistoryChatFrameMixin:OnChatLogEntryAdded(sessionIndex, numEntr
 	end
 
 	if not self.ActiveQuery then
-		self:Refresh();
+		local scrollToEnd = Settings.GetSetting(Setting.ChatLogAutoScrollEnabled);
+		self:Refresh(scrollToEnd);
 	elseif LogSearch.MatchesEntry(self.ActiveQuery, sessionIndex, numEntries) then
 		self:EnsureHeader(sessionIndex);
 		self.DataProvider:Insert(CreateEntryRow(sessionIndex, numEntries));
@@ -381,7 +395,6 @@ end
 function ChatteryHistoryChatFrameMixin:ShowSession(sessionIndex)
 	local entries = ChatLog.GetSessionEntries(sessionIndex);
 	self:SetEntries(entries);
-	self.ScrollBox:ScrollToEnd();
 end
 
 function ChatteryHistoryChatFrameMixin:ShowAllSessions()
@@ -396,6 +409,4 @@ function ChatteryHistoryChatFrameMixin:ShowAllSessions()
 		end
 		self.DataProvider:InsertTable(entries);
 	end
-
-	self.ScrollBox:ScrollToEnd();
 end

@@ -87,6 +87,24 @@
 				</Anchors>
 			</Frame>
 
+			<CheckButton parentKey="AutoScrollCheckbox" inherits="MinimalCheckboxArtTemplate">
+				<Size x="30" y="30"/>
+				<Anchors>
+					<Anchor point="LEFT" relativeKey="$parent.SearchBar" relativePoint="RIGHT" x="8"/>
+				</Anchors>
+
+				<Layers>
+					<Layer level="ARTWORK">
+						<FontString parentKey="Text" font="GameFontWhite">
+							<Anchors>
+								<Anchor point="LEFT" relativePoint="RIGHT" x="5"/>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+
+			</CheckButton>
+
 			<Frame parentKey="ScrollBox" inherits="WowScrollBoxList"/>
 			<EventFrame parentKey="ScrollBar" inherits="MinimalScrollBar">
 				<Anchors>

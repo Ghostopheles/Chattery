@@ -228,10 +228,18 @@ function ChatteryHistoryChatFrameMixin:OnChatLogEntryAdded(sessionIndex, numEntr
 	end
 end
 
-function ChatteryHistoryChatFrameMixin:OnScroll(scrollPercentage)
+function ChatteryHistoryChatFrameMixin:OnScroll(scrollPercentage, visibleExtentPercentage)
 	local button = self.ScrollToEndButton;
 	local isShown = button:IsShown();
-	local shouldShow = scrollPercentage < 0.95;
+
+	local shouldShow;
+	if visibleExtentPercentage >= 1 then
+		shouldShow = false;
+	elseif scrollPercentage < 0.95 then
+		shouldShow = true;
+	else
+		shouldShow = false;
+	end
 
 	if shouldShow == isShown then
 		return;

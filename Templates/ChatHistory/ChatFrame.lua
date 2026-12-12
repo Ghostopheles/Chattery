@@ -191,8 +191,11 @@ function ChatteryHistoryChatFrameMixin:OnSessionSelected(sessionIndex)
 
 	self.CurrentSession = sessionIndex;
 
-	local entries = ChatLog.GetSessionEntries(sessionIndex);
-	self:SetEntries(entries);
+	if ChatLog.IsLiveSession(sessionIndex) then
+		self:ShowAllSessions();
+	else
+		self:ShowSession(sessionIndex);
+	end
 end
 
 function ChatteryHistoryChatFrameMixin:OnChatLogEntryAdded(sessionIndex, numEntries)
@@ -200,19 +203,23 @@ function ChatteryHistoryChatFrameMixin:OnChatLogEntryAdded(sessionIndex, numEntr
 		return;
 	end
 
-	local entries = ChatLog.GetSessionEntries(sessionIndex);
-	self:SetEntries(entries);
+	if ChatLog.IsLiveSession(sessionIndex) then
+		self:ShowAllSessions();
+	else
+		self:ShowSession(sessionIndex);
+	end
 end
 
 function ChatteryHistoryChatFrameMixin:ResetDataProvider()
 	self.DataProvider = CreateDataProvider();
 	self.DataProvider:SetSortComparator(function(a, b)
-		if a.IsHeader then
-			return true;
+		local aSession, bSession = a.SessionIndex, b.SessionIndex;
+		if aSession and bSession and aSession ~= bSession then
+			return aSession < bSession;
 		end
 
-		if b.IsHeader then
-			return false;
+		if a.IsHeader ~= b.IsHeader then
+			return a.IsHeader == true;
 		end
 
 		return a.Timestamp < b.Timestamp;
@@ -222,12 +229,15 @@ function ChatteryHistoryChatFrameMixin:ResetDataProvider()
 	self.ScrollView:SetDataProvider(self.DataProvider, retainScrollPosition);
 end
 
-function ChatteryHistoryChatFrameMixin:AddHeader()
+function ChatteryHistoryChatFrameMixin:AddHeader(sessionIndex)
 	if not self.DataProvider then
 		self:ResetDataProvider();
 	end
 
-	local sessionInfo = ChatLog.GetSessionInfo(self.CurrentSession);
+	sessionIndex = sessionIndex or self.CurrentSession;
+	local sessionInfo = ChatLog.GetSessionInfo(sessionIndex);
+	local isCurrent = sessionInfo.IsCurrent;
+
 	local startTime = Utils.FormatTime(sessionInfo.Start);
 	local endTime;
 	if sessionInfo.IsCurrent then
@@ -237,13 +247,18 @@ function ChatteryHistoryChatFrameMixin:AddHeader()
 	end
 
 	local descriptor = Utils.GetRelativeTimeDescription(sessionInfo.Start, sessionInfo.End);
+	if descriptor == HONOR_TODAY and not isCurrent then
+		descriptor = "Earlier " .. descriptor;
+	end
 
 	local text = format("%s | %s — %s", descriptor, startTime, endTime);
-
+	local timestamp = isCurrent and math.huge or sessionInfo.Start;
 	local data = {
 		Text = text,
 		Template = "ChatteryHistoryChatFrameHeaderTemplate",
 		IsHeader = true,
+		Timestamp = timestamp,
+		SessionIndex = sessionIndex,
 	};
 
 	self.DataProvider:Insert(data);
@@ -253,4 +268,26 @@ function ChatteryHistoryChatFrameMixin:SetEntries(entries)
 	self:ResetDataProvider();
 	self:AddHeader();
 	self.DataProvider:InsertTable(entries);
+end
+
+function ChatteryHistoryChatFrameMixin:ShowSession(sessionIndex)
+	local entries = ChatLog.GetSessionEntries(sessionIndex);
+	self:SetEntries(entries);
+	self.ScrollBox:ScrollToEnd();
+end
+
+function ChatteryHistoryChatFrameMixin:ShowAllSessions()
+	self:ResetDataProvider();
+
+	local sessions = ChatLog.GetSessions();
+	for _, session in ipairs(sessions) do
+		self:AddHeader(session.Index);
+		local entries = ChatLog.GetSessionEntries(session.Index);
+		for _, entry in pairs(entries) do
+			entry.SessionIndex = session.Index;
+		end
+		self.DataProvider:InsertTable(entries);
+	end
+
+	self.ScrollBox:ScrollToEnd();
 end

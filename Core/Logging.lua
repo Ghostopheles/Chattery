@@ -569,10 +569,16 @@ function ChatLog.GetEntryInfo(sessionIndex, entryIndex)
 end
 
 ---@return number? index
-function ChatLog.GetCurrentSessionIndex()
+function ChatLog.GetLiveSessionIndex()
 	if CURRENT_SEGMENT then
 		return #ChatteryLogs.Segments;
 	end
+end
+
+---@param sessionIndex number
+function ChatLog.IsLiveSession(sessionIndex)
+	local live = ChatLog.GetLiveSessionIndex();
+	return sessionIndex == live;
 end
 
 ---@param entry ChatteryChatLogEntryInfo

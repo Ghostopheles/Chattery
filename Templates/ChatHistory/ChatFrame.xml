@@ -1,0 +1,69 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.blizzard.com/wow/ui/ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
+
+	<Include file="ChatLine.xml"/>
+    <Include file="ChatFrame.lua"/>
+
+	<Frame name="ChatteryHistorySearchBarTemplate" mixin="ChatteryHistorySearchBarMixin" virtual="true">
+		<Size x="850" y="45"/>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="Background" atlas="uitools-search-background" setAllPoints="true"/>
+			</Layer>
+		</Layers>
+
+		<Frames>
+			<EditBox parentKey="EditBox" autoFocus="false" setAllPoints="true">
+				<Layers>
+					<Layer level="OVERLAY">
+						<FontString parentKey="Instructions" font="GameFontNormalHuge" text="SEARCH" justifyH="LEFT" justifyV="MIDDLE">
+							<Anchors>
+								<Anchor point="TOPLEFT" x="8"/>
+								<Anchor point="BOTTOMRIGHT"/>
+							</Anchors>
+							<Color r="0.5" g="0.5" b="0.5" a="1" />
+						</FontString>
+					</Layer>
+				</Layers>
+				<FontString parentKey="FontString" font="GameFontNormalHuge">
+					<Color r="1" g="1" b="1" a="1" />
+				</FontString>
+				<TextInsets left="8" right="8" top="0" bottom="0"/>
+			</EditBox>
+			<Frame parentKey="Border" inherits="NineSlicePanelTemplate" setAllPoints="true"/>
+		</Frames>
+
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+		</Scripts>
+	</Frame>
+
+	<Frame name="ChatteryHistoryChatFrameTemplate" mixin="ChatteryHistoryChatFrameMixin" virtual="true">
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="Background" atlas="auctionhouse-background-index" setAllPoints="true"/>
+			</Layer>
+		</Layers>
+
+		<Frames>
+			<Frame parentKey="SearchBar" inherits="ChatteryHistorySearchBarTemplate">
+				<Anchors>
+					<Anchor point="TOP" y="-5"/>
+				</Anchors>
+			</Frame>
+
+			<Frame parentKey="ScrollBox" inherits="WowScrollBoxList"/>
+			<EventFrame parentKey="ScrollBar" inherits="MinimalScrollBar">
+				<Anchors>
+					<Anchor point="TOPRIGHT" x="-10" y="-60"/>
+					<Anchor point="BOTTOMRIGHT" x="-10" y="5"/>
+				</Anchors>
+			</EventFrame>
+		</Frames>
+
+        <Scripts>
+            <OnLoad method="OnLoad"/>
+        </Scripts>
+    </Frame>
+
+</Ui>

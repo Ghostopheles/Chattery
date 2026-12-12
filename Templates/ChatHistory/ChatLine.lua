@@ -39,16 +39,22 @@ function ChatteryHistoryChatLineMixin:FormatText(data)
 	str:AppendWithColor(self:FormatTime(data.Timestamp), GRAY_FONT_COLOR);
 	str:Space();
 
-	local classColor = C_ClassColor.GetClassColor(data.SenderClass);
-	assert(classColor, "No class color for " .. format("'%s'", data.SenderClass));
-
 	local isOutgoingWhisper = ChatLog.IsOutgoingWhisperChatEntry(data);
-	local name;
+	local nameFmt, name, class;
 	if isOutgoingWhisper then
-		name = format("To [%s]:", classColor:WrapTextInColorCode(data.TargetName));
+		nameFmt = "To [%s]:";
+		name = data.TargetName;
+		class = data.TargetClass;
 	else
-		name = format("[%s]:", classColor:WrapTextInColorCode(data.SenderName));
+		nameFmt = "[%s]:";
+		name = data.SenderName;
+		class = data.SenderClass;
 	end
+
+	local classColor = C_ClassColor.GetClassColor(class);
+	assert(classColor, "No class color for " .. format("'%s'", class));
+	name = format(nameFmt, classColor:WrapTextInColorCode(name));
+
 	str:Append(name);
 	str:Space();
 

@@ -22,7 +22,7 @@ local SENDER_TYPE = {
 ---@class ChatteryChatLogSegment
 ---@field Start number segment start timestamp
 ---@field Owner number character index
----@field Entries table[] positional: { timestamp, chatTypeID, senderID, text, targetID, languageID, channelID, flags }
+---@field Entries table[] positional: { timestamp, chatTypeID, senderID, text, targetID, languageID, channelID, flags, targetClass }
 
 ---@class ChatteryChatLogs
 ---@field Version number
@@ -117,6 +117,9 @@ function Lookup:InternPlayer(guid, name, realmOrSurname)
 			tinsert(sender.PastNames, sender.Name);
 			sender.Name = name;
 			sender.RealmOrSurname = realmOrSurname;
+		end
+		if not sender.Class then
+			sender.Class = select(2, GetPlayerInfoByGUID(guid));
 		end
 		return index;
 	end
@@ -280,7 +283,8 @@ local ENTRY_FIELD = {
 	Target = 5,
 	Language = 6,
 	Channel = 7,
-	Flags = 8
+	Flags = 8,
+	TargetClass = 9
 };
 
 local SECONDS_PER_DAY = 86400;
@@ -340,6 +344,7 @@ end
 ---@field SenderClass string?
 ---@field Target number?
 ---@field TargetName string?
+---@field TargetClass string?
 ---@field Text string
 ---@field Language string?
 ---@field Channel string?
@@ -353,6 +358,7 @@ local function BuildEntryInfo(entry)
 	local targetIndex = entry[ENTRY_FIELD.Target];
 	local channelIndex = entry[ENTRY_FIELD.Channel];
 	local sender = Lookup:GetSender(senderIndex);
+	local target = Lookup:GetSender(targetIndex);
 
 	return {
 		Timestamp = entry[ENTRY_FIELD.Timestamp],
@@ -363,6 +369,7 @@ local function BuildEntryInfo(entry)
 		SenderClass = sender and sender.Class,
 		Target = targetIndex,
 		TargetName = targetIndex and Lookup:GetSenderNameForDisplay(targetIndex) or nil,
+		TargetClass = entry[ENTRY_FIELD.TargetClass] or (target and target.Class),
 		Text = entry[ENTRY_FIELD.Text],
 		Language = entry[ENTRY_FIELD.Language],
 		Channel = channelIndex and ChatteryLogs.Channels[channelIndex] or nil,
@@ -419,9 +426,15 @@ local function OnChatMessage(event, text, playerName, languageName, specialFlags
 		return;
 	end
 
-	local sender, target;
+	local sender, target, targetClass;
 	if OUTGOING_TYPES[chatType] or Utils.PlayerIsMe(playerName) then
 		sender, target = OWNER_INDEX, Lookup:ResolveSender(playerName, guid, bnetSenderID);
+
+		-- for BN_WHISPER_INFORM the GUID is the target's current character
+		local targetGUID = chatType == LOG_CHAT_TYPE.BN_WHISPER_INFORM and NilIfEmpty(guid);
+		if targetGUID then
+			targetClass = select(2, GetPlayerInfoByGUID(targetGUID));
+		end
 	else
 		sender = Lookup:ResolveSender(playerName, guid, bnetSenderID);
 	end
@@ -434,7 +447,8 @@ local function OnChatMessage(event, text, playerName, languageName, specialFlags
 		[ENTRY_FIELD.Target] = target,
 		[ENTRY_FIELD.Language] = NilIfEmpty(languageName) or nil,
 		[ENTRY_FIELD.Channel] = chatType == LOG_CHAT_TYPE.CHANNEL and Lookup:InternChannel(channelBaseName) or nil,
-		[ENTRY_FIELD.Flags] = NilIfEmpty(specialFlags)
+		[ENTRY_FIELD.Flags] = NilIfEmpty(specialFlags),
+		[ENTRY_FIELD.TargetClass] = targetClass
 	};
 
 	tinsert(CURRENT_SEGMENT.Entries, entry);

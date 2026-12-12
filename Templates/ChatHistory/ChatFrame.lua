@@ -202,7 +202,7 @@ function ChatteryHistoryChatFrameMixin:OnLoad()
 
 	Registry:RegisterCallback(Events.CHAT_LOG_SEARCH_QUERY_CHANGED, self.OnSearchQueryChanged, self);
 
-	self.ScrollBox:SetPanExtent(10);
+	self.ScrollBox:SetPanExtent(50);
 end
 
 function ChatteryHistoryChatFrameMixin:OnSessionSelected(sessionIndex)

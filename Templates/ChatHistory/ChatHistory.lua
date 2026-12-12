@@ -32,6 +32,13 @@ function ChatteryHistoryFrameMixin:OnLoad()
 	Registry:RegisterCallback(Events.CHAT_LOG_SESSION_CREATED, self.UpdateSessions, self);
 end
 
+function ChatteryHistoryFrameMixin:OnShow()
+	if not self.ChatFrame.CurrentSession then
+		local liveSession = ChatLog.GetLiveSessionIndex();
+		self.Sidebar:SelectSessionByIndex(liveSession);
+	end
+end
+
 function ChatteryHistoryFrameMixin:OnAddonLoaded()
 	self:UpdateSessions();
 end

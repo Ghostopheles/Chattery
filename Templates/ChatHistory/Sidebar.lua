@@ -96,3 +96,20 @@ function ChatteryHistorySidebarMixin:AddSessions(sessions)
 
 	self.DataProvider:InsertTable(sessions);
 end
+
+function ChatteryHistorySidebarMixin:SelectSessionByIndex(sessionIndex)
+	if not self.DataProvider then
+		return;
+	end
+
+	local data = self.DataProvider:FindElementDataByPredicate(function(session)
+		return session.Index == sessionIndex;
+	end);
+	if not data then
+		return;
+	end
+	local frame = self.ScrollBox:FindFrame(data);
+	if frame then
+		self.SelectionBehavior:Select(frame);
+	end
+end

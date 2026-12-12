@@ -1,3 +1,7 @@
+local Utils = Chattery.Utils;
+
+------------
+
 ChatteryHistorySessionButtonMixin = {};
 
 function ChatteryHistorySessionButtonMixin:OnLoad()
@@ -6,13 +10,14 @@ end
 
 ---@param session ChatteryChatLogSessionInfo
 function ChatteryHistorySessionButtonMixin:Init(session)
-	local datetime = C_Intl.FormatDateTime(session.Start, Enum.DateTimeStyle.Medium, Enum.DateTimeStyle.Short, "");
-
+	local text;
 	if session.IsCurrent then
-		datetime = datetime .. " " .. GREEN_FONT_COLOR:WrapTextInColorCode("[Current]");
+		text = GREEN_FONT_COLOR:WrapTextInColorCode("[Current Session]");
+	else
+		text = Utils.FormatDateTime(session.Start);
 	end
 
-	self:SetTitle(datetime);
+	self:SetTitle(text);
 	self:SetNumEntries(session.EntryCount);
 end
 

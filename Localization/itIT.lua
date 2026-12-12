@@ -40,6 +40,8 @@ local L = {
 
 	CHAT_LOG_SEARCH_INSTRUCTIONS = "Cerca nella cronologia della chat",
 	CHAT_LOG_AUTO_SCROLL_CHECKBOX_TOOLTIP = "Scorri fino al messaggio più recente ogni volta che ne arriva uno.",
+
+	CHAT_LOG_ALL_MESSAGES_SESSION = "Tutti i messaggi",
 };
 
 ------------

@@ -40,6 +40,8 @@ local L = {
 
 	CHAT_LOG_SEARCH_INSTRUCTIONS = "Durchsuche deinen Chatverlauf",
 	CHAT_LOG_AUTO_SCROLL_CHECKBOX_TOOLTIP = "Bei jeder neuen Nachricht zur neuesten Nachricht scrollen.",
+
+	CHAT_LOG_ALL_MESSAGES_SESSION = "Alle Nachrichten",
 };
 
 ------------

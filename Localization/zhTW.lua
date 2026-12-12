@@ -40,6 +40,8 @@ local L = {
 
 	CHAT_LOG_SEARCH_INSTRUCTIONS = "搜尋你的聊天記錄",
 	CHAT_LOG_AUTO_SCROLL_CHECKBOX_TOOLTIP = "每當有新訊息時捲動到最新訊息。",
+
+	CHAT_LOG_ALL_MESSAGES_SESSION = "所有訊息",
 };
 
 ------------

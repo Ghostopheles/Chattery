@@ -1,4 +1,5 @@
 local Utils = Chattery.Utils;
+local Strings = Chattery.Strings;
 
 ------------
 
@@ -12,13 +13,16 @@ end
 function ChatteryHistorySessionButtonMixin:Init(session)
 	local text;
 	if session.IsCurrent then
-		text = GREEN_FONT_COLOR:WrapTextInColorCode("[Current Session]");
+		text = GREEN_FONT_COLOR:WrapTextInColorCode(Strings.CHAT_LOG_ALL_MESSAGES_SESSION);
+		self.NumEntriesText:Hide();
 	else
 		text = Utils.FormatDateTime(session.Start);
 	end
 
 	self:SetTitle(text);
-	self:SetNumEntries(session.EntryCount);
+	if not session.IsCurrent then
+		self:SetNumEntries(session.EntryCount);
+	end
 end
 
 function ChatteryHistorySessionButtonMixin:SetTitle(text)
@@ -27,6 +31,7 @@ end
 
 function ChatteryHistorySessionButtonMixin:SetNumEntries(numEntries)
 	self.NumEntriesText:SetFormattedText("Messages: %d", numEntries);
+	self.NumEntriesText:Show();
 end
 
 function ChatteryHistorySessionButtonMixin:SetSelected(selected)

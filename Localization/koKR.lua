@@ -40,6 +40,8 @@ local L = {
 
 	CHAT_LOG_SEARCH_INSTRUCTIONS = "채팅 기록 검색",
 	CHAT_LOG_AUTO_SCROLL_CHECKBOX_TOOLTIP = "새 메시지가 도착할 때마다 최신 메시지로 스크롤합니다.",
+
+	CHAT_LOG_ALL_MESSAGES_SESSION = "모든 메시지",
 };
 
 ------------

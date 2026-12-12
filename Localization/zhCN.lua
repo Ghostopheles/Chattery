@@ -40,6 +40,8 @@ local L = {
 
 	CHAT_LOG_SEARCH_INSTRUCTIONS = "搜索你的聊天记录",
 	CHAT_LOG_AUTO_SCROLL_CHECKBOX_TOOLTIP = "每当有新消息时滚动到最新消息。",
+
+	CHAT_LOG_ALL_MESSAGES_SESSION = "所有消息",
 };
 
 ------------

@@ -40,6 +40,8 @@ local L = {
 
 	CHAT_LOG_SEARCH_INSTRUCTIONS = "Pesquise seu histórico de chat",
 	CHAT_LOG_AUTO_SCROLL_CHECKBOX_TOOLTIP = "Rolar até a mensagem mais recente sempre que uma chegar.",
+
+	CHAT_LOG_ALL_MESSAGES_SESSION = "Todas as mensagens",
 };
 
 ------------

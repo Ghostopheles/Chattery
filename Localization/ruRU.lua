@@ -40,6 +40,8 @@ local L = {
 
 	CHAT_LOG_SEARCH_INSTRUCTIONS = "Поиск по истории чата",
 	CHAT_LOG_AUTO_SCROLL_CHECKBOX_TOOLTIP = "Прокручивать к новому сообщению при каждом его появлении.",
+
+	CHAT_LOG_ALL_MESSAGES_SESSION = "Все сообщения",
 };
 
 ------------

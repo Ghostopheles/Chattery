@@ -628,6 +628,11 @@ function ChatLog.GetSessionOwner(sessionIndex)
 	return segment and segment.Owner;
 end
 
+---@return number? index character index of the logged-in character
+function ChatLog.GetCurrentCharacter()
+	return OWNER_INDEX;
+end
+
 ---@return ChatteryChatLogCharacter[]
 function ChatLog.GetCharacters()
 	return ChatteryLogs.Characters;

@@ -46,8 +46,17 @@ local function CharacterMatches(character, needle)
 end
 
 ---@param needle string
----@return table<number, boolean>
+---@return table<number, boolean>?
+---@return string? err
 local function ResolveCharacterSet(needle)
+	if needle == "@me" then
+		local current = ChatLog.GetCurrentCharacter();
+		if not current then
+			return nil, "No current character";
+		end
+		return { [current] = true };
+	end
+
 	local set = {};
 	for index, character in ipairs(ChatLog.GetCharacters()) do
 		if CharacterMatches(character, needle) then

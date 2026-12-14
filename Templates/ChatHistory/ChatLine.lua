@@ -3,11 +3,53 @@ local ChatLog = Chattery.ChatLog;
 
 ------------
 
+local cornerOffset = 7;
+local BORDER_NINESLICE = {
+	mirrorLayout = true,
+	TopLeftCorner =	{
+		atlas = "editmode-actionbar-selected-nineslice-corner",
+		x = -cornerOffset,
+		y = cornerOffset,
+	},
+	TopRightCorner = {
+		atlas = "editmode-actionbar-selected-nineslice-corner",
+		x = cornerOffset,
+		y = cornerOffset,
+	},
+	BottomLeftCorner = {
+		atlas = "editmode-actionbar-selected-nineslice-corner",
+		x = -cornerOffset,
+		y = -cornerOffset,
+	},
+	BottomRightCorner = {
+		atlas = "editmode-actionbar-selected-nineslice-corner",
+		x = cornerOffset,
+		y = -cornerOffset,
+	},
+	TopEdge = {
+		atlas = "_editmode-actionbar-selected-nineslice-edgetop",
+	},
+	BottomEdge = {
+		atlas = "_editmode-actionbar-selected-nineslice-edgebottom",
+		mirrorLayout = false,
+	},
+	LeftEdge = {
+		atlas = "!editmode-actionbar-selected-nineslice-edgeleft",
+		mirrorLayout = false,
+	},
+	RightEdge = {
+		atlas = "!editmode-actionbar-selected-nineslice-edgeright",
+		mirrorLayout = false,
+	},
+};
+
 ChatteryHistoryChatLineMixin = {};
 
 function ChatteryHistoryChatLineMixin:OnLoad()
 	local r, g, b = BLUE_FONT_COLOR:GetRGB();
 	self.Background:SetVertexColor(r, g, b, 0.3);
+
+	NineSliceUtil.ApplyLayout(self.Border, BORDER_NINESLICE);
 end
 
 ---@param data ChatteryChatLogEntryInfo

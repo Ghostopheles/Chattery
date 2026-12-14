@@ -30,9 +30,17 @@
 				</Texture>
 			</Layer>
 			<Layer level="BORDER">
-				<Texture parentKey="Border" atlas="ReportList-ButtonSelect" setAllPoints="true" hidden="true" />
+			</Layer>
+			<Layer level="HIGHLIGHT">
+				<Texture parentKey="HIGHLIGHT" setAllPoints="true">
+					<Color r="1" g="1" b="1" a="0.15" />
+				</Texture>
 			</Layer>
 		</Layers>
+
+		<Frames>
+			<Frame parentKey="Border" inherits="NineSlicePanelTemplate" setAllPoints="true" hidden="true"/>
+		</Frames>
 
 		<Scripts>
 			<OnLoad method="OnLoad"/>

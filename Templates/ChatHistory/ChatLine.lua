@@ -26,18 +26,22 @@ function ChatteryHistoryChatLineMixin:FormatText(data)
 	str:Space();
 
 	local isOutgoingWhisper = ChatLog.IsOutgoingWhisperChatEntry(data);
-	local nameFmt, name, class;
+	local nameFmt, name, class, usingRPName;
 	if isOutgoingWhisper then
 		nameFmt = "To [%s]:";
-		name = data.TargetName;
+		name = data.TargetRPName or data.TargetName;
 		class = data.TargetClass;
+		usingRPName = data.TargetRPName ~= nil;
 	else
 		nameFmt = "[%s]:";
-		name = data.SenderName;
+		name = data.SenderRPName or data.SenderName;
 		class = data.SenderClass;
+		usingRPName = data.SenderRPName ~= nil;
 	end
 
-	if class then
+	self.UsingRPName = usingRPName;
+
+	if class and not usingRPName then
 		local classColor = C_ClassColor.GetClassColor(class);
 		name = classColor:WrapTextInColorCode(name);
 	end

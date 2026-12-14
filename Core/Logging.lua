@@ -18,6 +18,7 @@ local SENDER_TYPE = {
 ---@field Class string?
 ---@field BattleTag string?
 ---@field PastNames string[]?
+---@field RPName string?
 
 ---@class ChatteryChatLogSegment
 ---@field Start number segment start timestamp
@@ -65,6 +66,24 @@ local function GetKeyForSender(sender)
 		return nil;
 	end
 	return MakeKey(sender.Type, id);
+end
+
+---@param characterName string
+---@return string? rpName
+local function TryGetRPNameForCharacter(characterName)
+	if not msp then
+		return;
+	end
+
+	local char = msp.char[characterName];
+	if not char then
+		return;
+	end
+
+	local rpName = char.field.NA;
+	if rpName and rpName ~= "" then
+		return rpName;
+	end
 end
 
 ---@class ChatteryChatLogLookup
@@ -121,6 +140,10 @@ function Lookup:InternPlayer(guid, name, realmOrSurname)
 		if not sender.Class then
 			sender.Class = select(2, GetPlayerInfoByGUID(guid));
 		end
+		local rpName = TryGetRPNameForCharacter(name);
+		if rpName and rpName ~= sender.RPName then
+			sender.RPName = rpName;
+		end
 		return index;
 	end
 
@@ -140,7 +163,8 @@ function Lookup:InternPlayer(guid, name, realmOrSurname)
 		GUID = guid,
 		Name = name,
 		RealmOrSurname = realmOrSurname,
-		Class = class
+		Class = class,
+		RPName = TryGetRPNameForCharacter(name),
 	};
 	return self:AddSender(sender);
 end
@@ -383,9 +407,11 @@ local function BuildEntryInfo(entry)
 		Sender = senderIndex,
 		SenderName = Lookup:GetSenderNameForDisplay(senderIndex),
 		SenderClass = sender and sender.Class,
+		SenderRPName = sender and sender.RPName,
 		Target = targetIndex,
 		TargetName = targetIndex and Lookup:GetSenderNameForDisplay(targetIndex) or nil,
 		TargetClass = target and target.Class,
+		TargetRPName = target and target.RPName,
 		Text = entry[ENTRY_FIELD.Text],
 		Language = entry[ENTRY_FIELD.Language],
 		Channel = channelIndex and ChatteryLogs.Channels[channelIndex] or nil,

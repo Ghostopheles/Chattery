@@ -1,5 +1,10 @@
 local Utils = Chattery.Utils;
 local ChatLog = Chattery.ChatLog;
+local Events = Chattery.Events;
+local Registry = Chattery.EventRegistry;
+local Setting = Chattery.Setting;
+local Settings = Chattery.Settings;
+local Strings = Chattery.Strings;
 
 ------------
 
@@ -52,6 +57,50 @@ function ChatteryHistoryChatLineMixin:OnLoad()
 	NineSliceUtil.ApplyLayout(self.Border, BORDER_NINESLICE);
 end
 
+function ChatteryHistoryChatLineMixin:OnHyperlinkClick(link, text, button, region, left, bottom, width, height)
+	local handled = false;
+	local linkType, linkOptions = LinkUtil.SplitLinkData(link);
+	if linkType == LinkTypes.Player then
+		local name = LinkUtil.SplitLinkOptions(linkOptions);
+		if button == "RightButton" then
+			MenuUtil.CreateContextMenu(region, function(owner, rootDescription)
+				rootDescription:CreateTitle(text);
+				rootDescription:CreateButton(WHISPER, function()
+					ChatFrameUtil.SendTell(name, DEFAULT_CHAT_FRAME);
+				end);
+				rootDescription:CreateButton("Filter by messages from this player", function()
+					Registry:TriggerEvent(Events.CHAT_LOG_SET_SEARCH_QUERY, format("from:%s", name));
+				end);
+			end);
+			handled = true;
+		end
+	end
+
+	if not handled then
+		SetItemRef(link, text, button, region);
+	end
+end
+
+function ChatteryHistoryChatLineMixin:OnHyperlinkEnter(link, text, region, left, bottom, width, height)
+	local handled = false;
+	local linkType, linkOptions = LinkUtil.SplitLinkData(link);
+	GameTooltip:SetOwner(region, "ANCHOR_TOPLEFT", left + width, -(bottom + height));
+	if linkType == LinkTypes.Player and self.OriginalName then
+		GameTooltip:SetText(self.OriginalName);
+		handled = true;
+	end
+
+	if not handled then
+		GameTooltip:SetHyperlink(text);
+	end
+
+	GameTooltip:Show();
+end
+
+function ChatteryHistoryChatLineMixin:OnHyperlinkLeave(link, text, button, region, left, bottom, width, height)
+	GameTooltip:Hide();
+end
+
 ---@param data ChatteryChatLogEntryInfo
 function ChatteryHistoryChatLineMixin:Init(data)
 	local text = self:FormatText(data);
@@ -67,26 +116,27 @@ function ChatteryHistoryChatLineMixin:FormatText(data)
 	str:Space();
 
 	local isOutgoingWhisper = ChatLog.IsOutgoingWhisperChatEntry(data);
-	local nameFmt, name, class, usingRPName;
+	local nameFmt, name, class, usingRPName, linkName;
 	if isOutgoingWhisper then
 		nameFmt = "To [%s]:";
 		name = data.TargetRPName or data.TargetName;
 		class = data.TargetClass;
 		usingRPName = data.TargetRPName ~= nil;
+		linkName = data.TargetName;
 	else
 		nameFmt = "[%s]:";
 		name = data.SenderRPName or data.SenderName;
 		class = data.SenderClass;
 		usingRPName = data.SenderRPName ~= nil;
+		linkName = data.SenderName;
 	end
-
-	self.UsingRPName = usingRPName;
-
-	if class and not usingRPName then
+	if class then
 		local classColor = C_ClassColor.GetClassColor(class);
-		name = classColor:WrapTextInColorCode(name);
+		self.OriginalName = usingRPName and classColor:WrapTextInColorCode(linkName) or nil;
+		name = not usingRPName and classColor:WrapTextInColorCode(name) or name;
 	end
-	name = format(nameFmt, name);
+	local playerLink = GetPlayerLink(linkName, name, nil, data.ChatType, data.TargetName);
+	name = format(nameFmt, playerLink);
 
 	str:Append(name);
 	str:Space();

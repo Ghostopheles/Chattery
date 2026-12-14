@@ -3,7 +3,7 @@
 
     <Include file="ChatLine.lua"/>
 
-	<Frame name="ChatteryHistoryChatLineTemplate" mixin="ChatteryHistoryChatLineMixin" virtual="true">
+	<Frame name="ChatteryHistoryChatLineTemplate" mixin="ChatteryHistoryChatLineMixin" hyperlinksEnabled="true" virtual="true">
 		<Size y="18"/>
 		<Layers>
 			<Layer level="ARTWORK">
@@ -44,6 +44,9 @@
 
 		<Scripts>
 			<OnLoad method="OnLoad"/>
+			<OnHyperlinkEnter method="OnHyperlinkEnter"/>
+			<OnHyperlinkLeave method="OnHyperlinkLeave"/>
+			<OnHyperlinkClick method="OnHyperlinkClick"/>
 		</Scripts>
 	</Frame>
 </Ui>

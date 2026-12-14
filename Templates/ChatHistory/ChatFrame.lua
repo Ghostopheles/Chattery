@@ -83,6 +83,8 @@ function ChatteryHistorySearchBarMixin:OnLoad()
 		self.EditBox:SetText("");
 		self:Search();
 	end);
+
+	Registry:RegisterCallback(Events.CHAT_LOG_SET_SEARCH_QUERY, self.OnSetSearchQuery, self);
 end
 
 function ChatteryHistorySearchBarMixin:OnTextChanged(userInput)
@@ -110,6 +112,11 @@ function ChatteryHistorySearchBarMixin:OnEditFocusLost()
 end
 
 function ChatteryHistorySearchBarMixin:OnArrowPressed(key)
+end
+
+function ChatteryHistorySearchBarMixin:OnSetSearchQuery(query)
+	self.EditBox:SetText(query);
+	self:Search(query);
 end
 
 function ChatteryHistorySearchBarMixin:Search(query)

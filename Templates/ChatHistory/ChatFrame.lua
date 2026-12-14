@@ -170,6 +170,15 @@ function ChatteryHistoryChatFrameMixin:OnLoad()
 
     local function Initializer(frame, data)
 		frame:Init(data);
+		if not data.Template then
+			frame:SetSelected(self.SelectionBehavior:IsElementDataSelected(data));
+			frame:SetScript("OnMouseUp", function(_, button)
+				if button ~= "LeftButton" then
+					return;
+				end
+				self.SelectionBehavior:ToggleSelect(frame);
+			end);
+		end
     end
 
 	self.ScrollView:SetElementFactory(function(factory, data)
@@ -185,13 +194,16 @@ function ChatteryHistoryChatFrameMixin:OnLoad()
 	local function OnSelectionChanged(_, elementData, selected)
 		local frame = self.ScrollBox:FindFrame(elementData);
 		if selected then
+			Registry:TriggerEvent(Events.CHAT_LOG_ENTRY_SELECTED, elementData.Index);
 		end
 
 		if frame then
+			frame:SetSelected(selected);
 		end
 	end
 
-	self.SelectionBehavior = ScrollUtil.AddSelectionBehavior(self.ScrollBox, SelectionBehaviorFlags.Intrusive);
+	local flags = FlagsUtil.Combine(SelectionBehaviorFlags.MultiSelect, SelectionBehaviorFlags.Deselectable);
+	self.SelectionBehavior = ScrollUtil.AddSelectionBehavior(self.ScrollBox, flags);
 	self.SelectionBehavior:RegisterCallback(SelectionBehaviorMixin.Event.OnSelectionChanged, OnSelectionChanged, self);
 
 	Registry:RegisterCallback(Events.CHAT_LOG_SESSION_SELECTED, self.OnSessionSelected, self);
@@ -276,6 +288,8 @@ function ChatteryHistoryChatFrameMixin:Refresh(scrollToEnd)
 	if scrollToEnd then
 		self.ScrollBox:ScrollToEnd();
 	end
+
+	self.SelectionBehavior:ClearSelections();
 end
 
 ---@return number[]

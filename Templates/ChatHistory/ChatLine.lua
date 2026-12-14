@@ -15,9 +15,6 @@ function ChatteryHistoryChatLineMixin:Init(data)
 	self.Text:SetText(self:FormatText(data));
 end
 
-function ChatteryHistoryChatLineMixin:FormatTime(timestamp)
-end
-
 ---@param data ChatteryChatLogEntryInfo
 function ChatteryHistoryChatLineMixin:FormatText(data)
 	local str = Chattery.StringBuilder.New();
@@ -61,4 +58,8 @@ end
 function ChatteryHistoryChatLineMixin:UpdateBackground(isOutgoing, chatColor)
 	self.Background:SetShown(isOutgoing);
 	self.Background:SetVertexColor(chatColor.r, chatColor.g, chatColor.b, 0.3);
+end
+
+function ChatteryHistoryChatLineMixin:SetSelected(selected)
+	self.Border:SetShown(selected);
 end

@@ -113,7 +113,7 @@
 				</Anchors>
 			</EventFrame>
 
-			<Button parentKey="ScrollToEndButton">
+			<Button parentKey="ScrollToEndButton" frameStrata="HIGH">
 				<Size x="125" y="30"/>
 				<Anchors>
 					<Anchor point="BOTTOM" y="35"/>

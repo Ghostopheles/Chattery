@@ -29,6 +29,9 @@
 					</Anchors>
 				</Texture>
 			</Layer>
+			<Layer level="BORDER">
+				<Texture parentKey="Border" atlas="ReportList-ButtonSelect" setAllPoints="true" hidden="true" />
+			</Layer>
 		</Layers>
 
 		<Scripts>

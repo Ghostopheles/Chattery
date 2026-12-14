@@ -73,6 +73,31 @@ function ChatterySlideInAnimMixin:SlideOutToLeft(offsetX, offsetY)
 	self.Hiding = true;
 end
 
+function ChatterySlideInAnimMixin:SlideInFromRight(offsetX, offsetY)
+    offsetX, offsetY = offsetX or 25, offsetY or 0;
+    self.TranslateAnim:SetOffset(offsetX, offsetY);
+
+    -- reversed
+    self.AlphaAnim:SetFromAlpha(1);
+    self.AlphaAnim:SetToAlpha(0);
+
+    self:GetParent():Show();
+
+    local reversed = true;
+    self:Play(reversed);
+end
+
+function ChatterySlideInAnimMixin:SlideOutToRight(offsetX, offsetY)
+    offsetX, offsetY = offsetX or 25, offsetY or 0;
+    self.TranslateAnim:SetOffset(offsetX, offsetY);
+
+    self.AlphaAnim:SetFromAlpha(1);
+    self.AlphaAnim:SetToAlpha(0);
+
+    self:Play();
+	self.Hiding = true;
+end
+
 ------------
 
 ChatterySpinnerAnimMixin = {};

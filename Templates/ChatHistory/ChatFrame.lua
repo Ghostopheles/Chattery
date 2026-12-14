@@ -168,10 +168,10 @@ function CLIPBOARD:OnKeyUp(key)
 		return;
 	end
 
-	if IsControlKeyDown() and key == "C" then
+	if IsControlKeyDown() and key == "C" and text ~= "" then
 		self:SetText("");
 		self:Hide();
-		Registry:TriggerEvent(Events.CHAT_LOG_TEXT_COPIED);
+		Registry:TriggerEvent(Events.CHAT_LOG_TEXT_COPIED, text);
 	end
 end
 
@@ -240,6 +240,7 @@ function ChatteryHistoryChatFrameMixin:OnLoad()
 		self.ScrollBox:ScrollToEnd();
 	end);
 	self.ScrollToEndButton.Anim.HideOnAnimFinish = true;
+	self.CopyNotification.Anim.HideOnAnimFinish = true;
 
 	self.ScrollBox:RegisterCallback(BaseScrollBoxEvents.OnScroll, self.OnScroll, self);
 
@@ -305,9 +306,23 @@ function ChatteryHistoryChatFrameMixin:MODIFIER_STATE_CHANGED(key, down)
 	end
 end
 
-function ChatteryHistoryChatFrameMixin:OnChatLogTextCopied()
+function ChatteryHistoryChatFrameMixin:OnChatLogTextCopied(text)
 	self.SelectionBehavior:ClearSelections();
 	PlaySound(SOUNDKIT.TUTORIAL_POPUP);
+
+	if self.WaitingOnCopyNotificationFade then
+		return;
+	end
+
+	local isMultiLine = string.contains(text, "\n");
+	local message = (isMultiLine and "Messages" or "Message") .. " copied to clipboard.";
+	self.CopyNotification.Text:SetText(message);
+	self.CopyNotification.Anim:SlideInFromRight();
+	self.WaitingOnCopyNotificationFade = true;
+	C_Timer.After(4, function()
+		self.WaitingOnCopyNotificationFade = false;
+		self.CopyNotification.Anim:SlideOutToRight();
+	end);
 end
 
 function ChatteryHistoryChatFrameMixin:OnSessionSelected(sessionIndex)

@@ -127,6 +127,41 @@
 					<AnimationGroup parentKey="Anim" inherits="ChatterySlideInAnimTemplate"/>
 				</Animations>
 			</Button>
+
+			<Frame parentKey="CopyNotification" frameStrata="HIGH" hidden="true">
+				<Size x="180" y="75"/>
+				<Anchors>
+					<Anchor point="BOTTOMRIGHT" x="-65" y="40"/>
+				</Anchors>
+
+				<Layers>
+					<Layer level="ARTWORK">
+						<FontString parentKey="Text" font="GameFontWhite" justifyH="CENTER" justifyV="MIDDLE">
+							<Anchors>
+								<Anchor point="TOPLEFT" x="30"/>
+								<Anchor point="BOTTOMRIGHT" x="-10"/>
+							</Anchors>
+						</FontString>
+						<Texture parentKey="Checkmark" atlas="common-icon-checkmark">
+							<Size x="25" y="25"/>
+							<Anchors>
+								<Anchor point="LEFT" x="7"/>
+							</Anchors>
+						</Texture>
+					</Layer>
+					<Layer level="OVERLAY">
+						<Texture parentKey="Sheen" atlas="TalkingHeads-Glow-Sheen" setAllPoints="true" alpha="0.01" alphaMode="ADD"/>
+						<Texture parentKey="TextSheen" atlas="TalkingHeads-Glow-TextSheen" setAllPoints="true" alpha="0.01" alphaMode="ADD"/>
+					</Layer>
+					<Layer level="BACKGROUND">
+						<Texture parentKey="Background" atlas="TalkingHeads-TextBackground" setAllPoints="true"/>
+					</Layer>
+				</Layers>
+
+				<Animations>
+					<AnimationGroup parentKey="Anim" inherits="ChatterySlideInAnimTemplate"/>
+				</Animations>
+			</Frame>
 		</Frames>
 
         <Scripts>

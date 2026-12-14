@@ -338,6 +338,9 @@ function ChatteryHistoryChatFrameMixin:OnKeyDown(key)
 	end
 
 	local propagate = NO_PROPAGATE_KEYS[key] == nil;
+	if key == "A" and not IsControlKeyDown() then
+		propagate = not propagate;
+	end
 	self:SetPropagateKeyboardInput(propagate)
 
 	local hasSelection = self.SelectionBehavior:HasSelection();

@@ -150,6 +150,26 @@ end
 
 ------------
 
+local CLIPBOARD = CreateFrame("EditBox");
+CLIPBOARD:SetAutoFocus(false);
+CLIPBOARD:SetMultiLine(true);
+CLIPBOARD:Hide();
+
+function CLIPBOARD:OnKeyUp(key)
+	local text = self:GetText();
+	if not text or not self:IsShown() or not self:HasFocus() then
+		return;
+	end
+
+	if IsControlKeyDown() and key == "C" then
+		self:SetText("");
+		self:Hide();
+		Registry:TriggerEvent(Events.CHAT_LOG_TEXT_COPIED);
+	end
+end
+
+CLIPBOARD:SetScript("OnKeyUp", CLIPBOARD.OnKeyUp);
+
 ChatteryHistoryChatFrameMixin = {};
 
 function ChatteryHistoryChatFrameMixin:OnLoad()
@@ -235,6 +255,52 @@ function ChatteryHistoryChatFrameMixin:OnLoad()
 	autoScrollCheckbox:HookScript("OnLeave", function()
 		GameTooltip:Hide();
 	end);
+
+	self:RegisterEvent("MODIFIER_STATE_CHANGED");
+	Registry:RegisterCallback(Events.CHAT_LOG_TEXT_COPIED, self.OnChatLogTextCopied, self);
+end
+
+function ChatteryHistoryChatFrameMixin:OnEvent(event, ...)
+	if self[event] then
+		self[event](self, ...);
+	end
+end
+
+local CTRL_KEYS = {
+	LCTRL = true,
+	RCTRL = true,
+};
+
+function ChatteryHistoryChatFrameMixin:MODIFIER_STATE_CHANGED(key, down)
+	if not self:IsVisible() then
+		return;
+	end
+
+	if CTRL_KEYS[key] then
+		if not self.PendingCopy and self.SelectionBehavior:HasSelection() and down then
+			self.PendingCopy = true;
+			local selections = self.SelectionBehavior:GetSelectedElementData();
+			local str = "";
+			for _, entry in ipairs(selections) do
+				if entry.RawText then
+					str = str .. entry.RawText .. "\n";
+				end
+			end
+			CLIPBOARD:Show();
+			CLIPBOARD:SetText(strtrim(str));
+			CLIPBOARD:SetFocus();
+			CLIPBOARD:HighlightText();
+		else
+			self.PendingCopy = false;
+			CLIPBOARD:ClearFocus();
+			CLIPBOARD:Hide();
+		end
+	end
+end
+
+function ChatteryHistoryChatFrameMixin:OnChatLogTextCopied()
+	self.SelectionBehavior:ClearSelections();
+	PlaySound(SOUNDKIT.TUTORIAL_POPUP);
 end
 
 function ChatteryHistoryChatFrameMixin:OnSessionSelected(sessionIndex)

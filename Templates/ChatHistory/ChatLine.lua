@@ -54,7 +54,9 @@ end
 
 ---@param data ChatteryChatLogEntryInfo
 function ChatteryHistoryChatLineMixin:Init(data)
-	self.Text:SetText(self:FormatText(data));
+	local text = self:FormatText(data);
+	self.Text:SetText(text);
+	data.RawText = text;
 end
 
 ---@param data ChatteryChatLogEntryInfo

@@ -167,6 +167,8 @@
         <Scripts>
             <OnLoad method="OnLoad"/>
 			<OnEvent method="OnEvent"/>
+			<OnKeyDown method="OnKeyDown"/>
+			<OnKeyUp method="OnKeyUp"/>
         </Scripts>
     </Frame>
 

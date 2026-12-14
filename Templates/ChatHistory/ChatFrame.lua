@@ -162,9 +162,17 @@ CLIPBOARD:SetAutoFocus(false);
 CLIPBOARD:SetMultiLine(true);
 CLIPBOARD:Hide();
 
-function CLIPBOARD:OnKeyUp(key)
+function CLIPBOARD:OnKeyDown(key)
+	self:SetPropagateKeyboardInput(key ~= "C");
 	local text = self:GetText();
 	if not text or not self:IsShown() or not self:HasFocus() then
+		return;
+	end
+end
+
+function CLIPBOARD:OnKeyUp(key)
+	local text = self:GetText();
+	if not text or not self:IsShown() then
 		return;
 	end
 
@@ -175,7 +183,20 @@ function CLIPBOARD:OnKeyUp(key)
 	end
 end
 
+CLIPBOARD:SetScript("OnKeyDown", CLIPBOARD.OnKeyDown);
 CLIPBOARD:SetScript("OnKeyUp", CLIPBOARD.OnKeyUp);
+
+local function SetupClipboard(text)
+	CLIPBOARD:Show();
+	CLIPBOARD:SetText(strtrim(text));
+	CLIPBOARD:SetFocus();
+	CLIPBOARD:HighlightText();
+end
+
+local function HideClipboard()
+	CLIPBOARD:ClearFocus();
+	CLIPBOARD:Hide();
+end
 
 ChatteryHistoryChatFrameMixin = {};
 
@@ -204,22 +225,32 @@ function ChatteryHistoryChatFrameMixin:OnLoad()
 					return;
 				end
 				self.SelectionBehavior:ToggleSelect(frame);
+				local selected = self.SelectionBehavior:IsElementDataSelected(data);
 				if IsShiftKeyDown() then
-					if self.LastSelection then
-						local startData = self.LastSelection;
-						local endData = data;
-						local startIndex = self.DataProvider:FindIndex(startData);
-						local endIndex = self.DataProvider:FindIndex(endData);
+					if selected then
+						if self.LastSelection then
+							local startData = self.LastSelection;
+							local endData = data;
+							local startIndex = self.DataProvider:FindIndex(startData);
+							local endIndex = self.DataProvider:FindIndex(endData);
 
-						for index, elementData in self.DataProvider:Enumerate(startIndex, endIndex) do
-							if not self.SelectionBehavior:IsElementDataSelected(elementData) and not elementData.IsHeader then
-								self.SelectionBehavior:SelectElementData(elementData);
+							if startIndex > endIndex then
+								startIndex, endIndex = endIndex, startIndex;
 							end
+
+							for index, elementData in self.DataProvider:Enumerate(startIndex, endIndex) do
+								if not elementData.IsHeader then
+									self.SelectionBehavior:SelectElementData(elementData);
+								end
+							end
+							self.LastSelection = nil;
+						else
+							self.LastSelection = data;
 						end
-						self.LastSelection = nil;
 					end
+				elseif selected then
+					self.LastSelection = data;
 				end
-				self.LastSelection = data;
 			end);
 		end
     end
@@ -290,18 +321,29 @@ function ChatteryHistoryChatFrameMixin:OnEvent(event, ...)
 	end
 end
 
+local NO_PROPAGATE_KEYS = {
+	LCTRL = true,
+	RCTRL = true,
+	A = true,
+};
+
 local CTRL_KEYS = {
 	LCTRL = true,
 	RCTRL = true,
 };
 
-function ChatteryHistoryChatFrameMixin:MODIFIER_STATE_CHANGED(key, down)
+function ChatteryHistoryChatFrameMixin:OnKeyDown(key)
 	if not self:IsVisible() then
 		return;
 	end
 
+	local propagate = NO_PROPAGATE_KEYS[key] == nil;
+	self:SetPropagateKeyboardInput(propagate)
+
+	local hasSelection = self.SelectionBehavior:HasSelection();
+
 	if CTRL_KEYS[key] then
-		if not self.PendingCopy and self.SelectionBehavior:HasSelection() and down then
+		if hasSelection then
 			self.PendingCopy = true;
 			local selections = self.SelectionBehavior:GetSelectedElementData();
 			local str = "";
@@ -310,14 +352,40 @@ function ChatteryHistoryChatFrameMixin:MODIFIER_STATE_CHANGED(key, down)
 					str = str .. entry.RawText .. "\n";
 				end
 			end
-			CLIPBOARD:Show();
-			CLIPBOARD:SetText(strtrim(str));
-			CLIPBOARD:SetFocus();
-			CLIPBOARD:HighlightText();
-		else
+			SetupClipboard(str);
+		end
+	end
+end
+
+function ChatteryHistoryChatFrameMixin:OnKeyUp(key)
+	if not self:IsVisible() then
+		return;
+	end
+
+	local pending, hasSelection = self.PendingCopy, self.SelectionBehavior:HasSelection();
+	if IsControlKeyDown() and key == "A" then
+		HideClipboard();
+
+		for index, elementData in self.DataProvider:EnumerateEntireRange() do
+			if not self.SelectionBehavior:IsElementDataSelected(elementData) and not elementData.IsHeader then
+				self.SelectionBehavior:SelectElementData(elementData);
+			end
+		end
+		local selections = self.SelectionBehavior:GetSelectedElementData();
+		local str = "";
+		for _, entry in ipairs(selections) do
+			if entry.RawText then
+				str = str .. entry.RawText .. "\n";
+			end
+		end
+
+		SetupClipboard(str);
+	end
+
+	if CTRL_KEYS[key] then
+		if pending and hasSelection then
 			self.PendingCopy = false;
-			CLIPBOARD:ClearFocus();
-			CLIPBOARD:Hide();
+			HideClipboard();
 		end
 	end
 end
@@ -339,6 +407,9 @@ function ChatteryHistoryChatFrameMixin:OnChatLogTextCopied(text)
 		self.WaitingOnCopyNotificationFade = false;
 		self.CopyNotification.Anim:SlideOutToRight();
 	end);
+
+	HideClipboard();
+	self.LastSelection = nil;
 end
 
 function ChatteryHistoryChatFrameMixin:OnSessionSelected(sessionIndex)

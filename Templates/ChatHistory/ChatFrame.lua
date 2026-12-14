@@ -204,6 +204,22 @@ function ChatteryHistoryChatFrameMixin:OnLoad()
 					return;
 				end
 				self.SelectionBehavior:ToggleSelect(frame);
+				if IsShiftKeyDown() then
+					if self.LastSelection then
+						local startData = self.LastSelection;
+						local endData = data;
+						local startIndex = self.DataProvider:FindIndex(startData);
+						local endIndex = self.DataProvider:FindIndex(endData);
+
+						for index, elementData in self.DataProvider:Enumerate(startIndex, endIndex) do
+							if not self.SelectionBehavior:IsElementDataSelected(elementData) and not elementData.IsHeader then
+								self.SelectionBehavior:SelectElementData(elementData);
+							end
+						end
+						self.LastSelection = nil;
+					end
+				end
+				self.LastSelection = data;
 			end);
 		end
     end

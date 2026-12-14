@@ -36,6 +36,10 @@ local function CharacterMatches(character, needle)
 		return true;
 	end
 
+	if character.RPName and StartsWith(NormalizeText(character.RPName), needle) then
+		return true;
+	end
+
 	for _, pastName in ipairs(character.PastNames or {}) do
 		if StartsWith(pastName, needle) then
 			return true;
